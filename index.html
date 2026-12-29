@@ -139,7 +139,7 @@
     const PLURAL = { common: 'Звичайні', rare: 'Рідкісні', epic: 'Епічні', legendary: 'Легендарні', mythic: 'Міфічні', divine: 'Божественні' };
     let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
 
-    const how = () => `нагорода «${esc(data.reward)}» за бали каналу${data.donateFrom ? ` або подяка за донат від ${data.donateFrom} ₴` : ''} на стрімі SMALLFOXA`;
+    const how = () => `нагорода «${esc(data.reward)}» за бали каналу${data.donateFrom ? ` або подяка за донат від ${data.donateFrom} ₴${data.donateGoal ? ` на ціль «${esc(data.donateGoal)}»` : ''}` : ''} на стрімі SMALLFOXA`;
     const clean = s => String(s || '').trim().replace(/^@/, '');
     const count = c => (user && user.cards[c.id]) || 0;
     const nickFromUrl = () => { try { return clean(decodeURIComponent(location.hash.slice(1))); } catch (_) { return ''; } };
@@ -247,7 +247,7 @@
       data = d;
       data.users.forEach(u => { u.owned = data.cards.filter(c => u.cards[c.id] > 0).length; });
       data.users.sort((a, b) => b.owned - a.owned);
-      if (d.donateFrom) $('donate').textContent = ` або отримують у подяку за донат від ${d.donateFrom} ₴`;
+      if (d.donateFrom) $('donate').textContent = ` або отримують у подяку за донат від ${d.donateFrom} ₴${d.donateGoal ? ` на ціль «${d.donateGoal}»` : ''}`;
       if (d.updated) $('updated').textContent = `Останню картку витягнуто ${new Date(d.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
       route();
     }).catch(() => { $('main').innerHTML = '<h2>Не вдалося завантажити колекції</h2><p class="note">Онови сторінку за хвилину.</p>'; });
