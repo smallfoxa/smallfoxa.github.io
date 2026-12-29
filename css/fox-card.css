@@ -1,0 +1,210 @@
+/* 🎴 Лисяча картка. Все размеры в em: ширина карточки = 30em, меняйте только font-size */
+.fox-card {
+  --c1: #FFD6EA; --c2: #FF8CC0; --ink: #5A1747; --shade: rgba(90,23,71,.75);
+  position: relative; width: 30em; height: 40em; box-sizing: border-box;
+  border-radius: 2em; padding: .95em; border: .28em solid var(--ink);
+  background: linear-gradient(150deg, var(--c1), var(--c2) 55%, var(--c1));
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: var(--ink);
+  user-select: none;
+}
+.fox-card.rare      { --c1: #D9F4FF; --c2: #4FAEF0; --ink: #173B6B; --shade: rgba(23,59,107,.75); }
+.fox-card.epic      { --c1: #EEDDFF; --c2: #9058DB; --ink: #3B1670; --shade: rgba(59,22,112,.75); }
+.fox-card.legendary { --c1: #FFF4C2; --c2: #F0A81E; --ink: #6B3305; --shade: rgba(107,51,5,.75); }
+
+.fox-card .fc-art {
+  position: relative; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box;
+  border-radius: 1.25em; border: .2em solid var(--ink);
+  background: radial-gradient(circle at 50% 35%, #fff, var(--c1) 45%, var(--c2));
+}
+.fox-card .fc-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fox-card .fc-art img.fc-missing { visibility: hidden; }
+/* затемнение снизу, чтобы табличка с названием читалась */
+.fox-card .fc-art::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
+  background: linear-gradient(to top, var(--shade), transparent);
+}
+
+.fox-card .fc-num, .fox-card .fc-stars {
+  position: absolute; top: 1.2em; font-size: 1.4em; z-index: 3; padding: .16em .6em; border-radius: 1em;
+  background: rgba(255,255,255,.92); border: .14em solid var(--ink); line-height: 1.2;
+}
+.fox-card .fc-num { left: 1.2em; font-weight: 800; }
+.fox-card .fc-stars { right: 1.2em; color: #F5A800; letter-spacing: .05em; -webkit-text-stroke: .05em #8A5200; }
+
+.fox-card .fc-plate {
+  position: absolute; left: 2.2em; right: 2.2em; bottom: 2em; z-index: 3; text-align: center;
+  background: rgba(255,255,255,.96); border: .2em solid var(--ink); border-radius: 1.1em; padding: .55em .5em .95em;
+}
+.fox-card .fc-name { font-size: 2.1em; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.fox-card .fc-name.long { font-size: 1.85em; }
+.fox-card .fc-name.xxlong { font-size: 1.7em; }
+.fox-card .fc-rarity {
+  position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); white-space: nowrap;
+  padding: .12em 1em .2em; border-radius: 1em; border: .16em solid var(--ink);
+  background: linear-gradient(90deg, var(--c2), var(--c1), var(--c2)); font-weight: 800; font-size: 1.15em;
+}
+.fox-card .fc-count {
+  position: absolute; right: -.6em; top: -.6em; z-index: 4; min-width: 1.6em; text-align: center;
+  font-size: 2.2em; font-weight: 900; color: #fff; background: #E0218A; border: .12em solid #fff; border-radius: 1em; padding: 0 .3em;
+}
+
+.fox-card .fc-shine { display: none; }
+
+/* ---------- У каждой редкости своя рамка, табличка и украшение сверху ---------- */
+/* украшение сидит на верхней кромке рамки, между номером и звёздами */
+.fox-card .fc-orn { position: absolute; left: 50%; top: -2.45em; width: 8.9em; height: 4.6em; margin-left: -4.45em; z-index: 4; filter: drop-shadow(0 .22em .18em rgba(20,5,30,.55)); }
+/* сияние вокруг карточки: только у большой живой, чтобы не нагружать мелкие в коллекции */
+.fox-card .fc-aura { display: none; position: absolute; left: -10em; right: -10em; top: -5em; bottom: -5em; z-index: -1; pointer-events: none; }
+.fox-card.is-live .fc-aura { display: block; }
+
+/* Рідкісна: гранёный лёд */
+.fox-card.rare {
+  background: linear-gradient(125deg, #F6FDFF, #8CCBF3 14%, #E9F9FF 26%, #5BA6DD 42%, #F3FCFF 56%, #79BFEC 70%, #E4F6FF 84%, #6CB4E6);
+  box-shadow: 0 0 1.6em rgba(150,215,255,.75);
+}
+.fox-card.rare .fc-plate { background: linear-gradient(180deg, #FFFFFF, #CBEAFF); }
+
+/* Епічна: тёмный аметист */
+.fox-card.epic {
+  --ink: #1B0638;
+  background: linear-gradient(140deg, #22084A, #7B2FD6 22%, #2B0C58 40%, #A855FF 58%, #2B0C58 76%, #6A25BE 90%, #22084A);
+  box-shadow: 0 0 0 .14em #B77BFF, 0 0 2.4em rgba(150,70,255,.85);
+}
+.fox-card.epic .fc-art { border-color: #C48BFF; }
+.fox-card.epic .fc-num, .fox-card.epic .fc-stars { color: #F1DEFF; background: rgba(34,8,74,.88); border-color: #C48BFF; -webkit-text-stroke: 0; }
+.fox-card.epic .fc-plate { background: linear-gradient(180deg, #451882, #1E0742); border-color: #C48BFF; }
+.fox-card.epic .fc-name { color: #F4E6FF; text-shadow: 0 0 .5em #B45CFF; }
+.fox-card.epic .fc-rarity { color: #fff; border-color: #C48BFF; background: linear-gradient(90deg, #5A1BB0, #9A3FF5, #5A1BB0); }
+.fox-card.epic .fc-aura { background: conic-gradient(rgba(150,60,255,.9), rgba(60,10,130,.2) 12%, rgba(210,90,255,.85) 24%, rgba(60,10,130,.15) 38%, rgba(130,50,255,.9) 52%, rgba(60,10,130,.2) 66%, rgba(220,100,255,.8) 78%, rgba(60,10,130,.2) 90%, rgba(150,60,255,.9)); border-radius: 50%; filter: blur(2.4em); animation: fc-spin 9s linear infinite; }
+
+/* Легендарна: литое золото */
+.fox-card.legendary {
+  --ink: #5A2A00;
+  background: linear-gradient(115deg, #8A4B00, #FFD65A 12%, #FFF8D0 20%, #E39A10 32%, #FFE58A 46%, #A65E00 58%, #FFD65A 70%, #FFFBE0 78%, #D98C08 90%, #8A4B00) 0 0 / 250% 250%;
+  box-shadow: 0 0 0 .16em #FFE9A0, 0 0 3em rgba(255,190,50,.9); animation: fc-gold 5s ease-in-out infinite alternate;
+}
+@keyframes fc-gold { to { background-position: 100% 100%; } }
+.fox-card.legendary .fc-art { border: .3em solid #7A3E00; box-shadow: 0 0 0 .1em #FFF1B8; }
+.fox-card.legendary .fc-num, .fox-card.legendary .fc-stars { color: #5A2A00; background: linear-gradient(180deg, #FFF8D6, #FFCB45); -webkit-text-stroke: 0; }
+.fox-card.legendary .fc-plate { background: linear-gradient(180deg, #FFFBE3, #FFD869 55%, #EFA920); border-color: #7A3E00; box-shadow: inset 0 0 0 .12em #FFF6CC; }
+.fox-card.legendary .fc-name { color: #4A2100; text-shadow: 0 .05em 0 rgba(255,255,255,.65); }
+.fox-card.legendary .fc-rarity { color: #FFF3C0; border-color: #FFE08A; background: linear-gradient(90deg, #7A3E00, #B86A00, #7A3E00); }
+.fox-card.legendary .fc-aura { background: repeating-conic-gradient(rgba(255,205,70,.85) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); animation: fc-spin 40s linear infinite; }
+
+/* Міфічна: опаловая рамка, лисичка выходит за край карточки, за спиной девять хвостов (fox-tails.js) */
+.fox-card.mythic {
+  --ink: #2A0F4A; --shade: rgba(12,3,34,.95);
+  --opal: linear-gradient(125deg, #FFFFFF, #FF9FE0 11%, #B79CFF 23%, #8FE3FF 35%, #B8FFEC 46%, #FFFFFF 53%, #FFA9E4 65%, #A99BFF 77%, #93ECFF 89%, #FFFFFF);
+  border: 0; padding: 1.2em; background: var(--opal);
+  box-shadow: 0 0 0 .16em #2A0F4A, 0 0 1.6em .3em rgba(190,150,255,.85);
+}
+.fox-card.mythic .fc-art { z-index: 1; border: .14em solid #2A0F4A; border-radius: 1.1em; background: #0B0322; }
+.fox-card.mythic .fc-art::after { left: 0; right: 0; bottom: 0; height: 36%; background: linear-gradient(to top, var(--shade) 22%, transparent); }
+/* живая карточка: рамку рисует шейдер, а холст больше карточки, чтобы лисичка выходила за край */
+.fox-card.mythic.is-live { box-shadow: 0 0 2.6em .5em rgba(170,130,255,.8); }
+.fox-card.mythic.is-live .fc-art { overflow: visible; background: none; border-color: transparent; }
+.fox-card.mythic.is-live .fc-art img { visibility: hidden; }
+.fox-card.mythic .fc-live { left: -4.34em; top: -5.34em; width: 36em; height: 48em; }
+.fox-card.mythic .fc-num, .fox-card.mythic .fc-stars { color: #fff; background: rgba(14,4,38,.88); border-color: #D9C6FF; -webkit-text-stroke: 0; box-shadow: 0 0 .7em rgba(180,140,255,.9); }
+.fox-card.mythic .fc-stars { color: #9CF7E8; text-shadow: 0 0 .4em #5FD8FF; }
+.fox-card.mythic .fc-plate { background: none; border: 0; bottom: 2.6em; padding-bottom: 1.2em; }
+.fox-card.mythic .fc-name {
+  font-size: 2.35em; color: transparent; background: linear-gradient(100deg, #FFFFFF, #FFB3EA 18%, #C9B3FF 36%, #FFFFFF 50%, #9FE9FF 66%, #B8FFEC 82%, #FFFFFF) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: fc-ribbon 5s linear infinite;
+  filter: drop-shadow(0 .05em 0 #2A0F4A) drop-shadow(0 0 .08em #2A0F4A) drop-shadow(0 0 .3em rgba(190,120,255,1));
+}
+.fox-card.mythic .fc-name.long { font-size: 2.1em; } .fox-card.mythic .fc-name.xxlong { font-size: 1.95em; }
+.fox-card.mythic .fc-rarity {
+  color: #2A0F4A; border-color: #fff; box-shadow: 0 0 1.2em rgba(190,160,255,1);
+  background: linear-gradient(90deg, #FF9ADB, #C9A8FF, #9CD4FF, #9CF7E8, #fff, #FF9ADB) 0 0 / 200% 100%; animation: fc-ribbon 4s linear infinite;
+}
+@keyframes fc-ribbon { to { background-position: 200% 0; } }
+/* хвосты и кольцо пыли */
+.fox-card.mythic .fc-aura { left: 0; right: 0; top: 0; bottom: 0; }
+.fc-tails { position: absolute; left: 50%; top: 50%; width: 96em; height: 60em; margin: -30em 0 0 -48em; }
+.fc-ring { position: absolute; left: 50%; top: 58%; width: 50em; height: 23em; margin: -11.5em 0 0 -25em; transform: rotate(-9deg); pointer-events: none; }
+.fc-ring.f { z-index: 5; }
+@keyframes fc-spin { to { transform: rotate(360deg); } }
+
+.fox-card.locked.mythic { background: linear-gradient(125deg, #8D86A8, #4A3D6B 30%, #7F93A8 50%, #4A3D6B 72%, #8D86A8); box-shadow: 0 0 1.6em rgba(170,130,255,.4); }
+.fox-card.locked.mythic .fc-art { background: radial-gradient(circle, #4A2E70, #150A2C); }
+
+/* Божественна, их всего две. Богиня света: чёрный обсидиан с золотыми прожилками, за спиной затмение (fox-eclipse.js) */
+.fox-card.divine {
+  --ink: #0A0610; --shade: rgba(4,2,10,.96);
+  border: 0; padding: 1.2em;
+  background: linear-gradient(125deg, #050308, #2B2012 14%, #FFE9AE 20%, #1A1310 25%, #07050B 44%, #C9922E 50%, #FFFBEA 53%, #1A1310 58%, #07050B 76%, #FFD873 83%, #120D0C 89%, #050308);
+  box-shadow: 0 0 0 .18em #FFE9AE, 0 0 0 .42em #0A0610, 0 0 0 .54em #E0A93C, 0 0 2.6em .6em rgba(255,214,120,.95);
+}
+.fox-card.divine .fc-art { z-index: 1; border: .16em solid #FFDF94; border-radius: 1.1em; background: #050308; }
+.fox-card.divine .fc-art::after { height: 34%; background: linear-gradient(to top, var(--shade) 18%, transparent); }
+.fox-card.divine.is-live { background: none; box-shadow: 0 0 1.2em .1em rgba(255,214,130,.7); }
+.fox-card.divine.is-live .fc-art { overflow: visible; background: none; border-color: transparent; }
+.fox-card.divine.is-live .fc-art img { visibility: hidden; } .fox-card.divine.is-live .fc-art::after { display: none; }
+.fox-card.divine .fc-live { left: -4.36em; top: -5.36em; width: 36em; height: 48em; }
+.fox-card.divine .fc-num, .fox-card.divine .fc-stars { color: #FFE9AE; background: rgba(6,3,12,.9); border-color: #FFDF94; -webkit-text-stroke: 0; box-shadow: 0 0 .7em rgba(255,214,120,.8); }
+.fox-card.divine .fc-stars { font-size: 1.25em; top: 1.4em; letter-spacing: 0; color: #FFF6D8; text-shadow: 0 0 .4em #FFC44D; }
+.fox-card.divine .fc-plate { background: none; border: 0; bottom: 2.6em; padding-bottom: 1.2em; }
+.fox-card.divine .fc-name {
+  font-size: 2.75em; letter-spacing: .02em; color: transparent; background: linear-gradient(100deg, #FFFFFF, #FFE08A 16%, #F2AE2E 30%, #FFFFFF 46%, #FFF3C4 56%, #E9A21F 74%, #FFE9AE 88%, #FFFFFF) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: fc-ribbon 6s linear infinite;
+  filter: drop-shadow(0 .05em 0 #0A0610) drop-shadow(0 0 .08em #0A0610) drop-shadow(0 0 .35em rgba(255,190,70,1));
+}
+.fox-card.divine .fc-rarity {
+  color: #1A0F02; border-color: #FFF6D8; box-shadow: 0 0 1.3em rgba(255,205,100,1); letter-spacing: .04em;
+  background: linear-gradient(90deg, #E9A21F, #FFF6D0, #FFCF5C, #FFFFFF, #E9A21F) 0 0 / 200% 100%; animation: fc-ribbon 4s linear infinite;
+}
+.fox-card.divine .fc-aura { left: 0; right: 0; top: 0; bottom: 0; }
+/* золотой нимб вокруг затмения */
+.ec-nimbus { position: absolute; left: 50%; top: 50%; width: 60em; height: 60em; margin: -30em; animation: ec-open 1.5s var(--at) cubic-bezier(.15,1.3,.4,1) both; }
+.ec-nimbus img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; animation: fc-spin 110s linear infinite; }
+.ec-nimbus img + img { animation-duration: 160s; animation-direction: reverse; }
+@keyframes ec-open { from { opacity: 0; transform: scale(.66) rotate(-50deg); } to { opacity: 1; transform: none; } }
+.fox-card.locked.divine { background: linear-gradient(125deg, #0A0610, #5A4522 30%, #0A0610 50%, #7A5E2C 72%, #0A0610); box-shadow: 0 0 1.6em rgba(255,200,100,.35); }
+.fox-card.locked.divine .fc-art { border-color: #7A5E2C; background: radial-gradient(circle at 50% 42%, #050308 26%, #FFE9AE 27%, rgba(224,169,60,.45) 33%, rgba(60,40,14,.4) 52%, #050308 75%); }
+
+/* Богиня смерти: чёрное серебро и призрачный огонь, за спиной расколотая луна (fox-reaper.js) */
+.fox-card.divine.death {
+  --ink: #05090F; --shade: rgba(2,6,10,.96);
+  background: linear-gradient(125deg, #04070C, #26323F 14%, #EAF4FB 20%, #151D28 25%, #05080E 44%, #7E93A8 50%, #FFFFFF 53%, #151D28 58%, #05080E 76%, #27E8CE 83%, #0B131C 89%, #04070C);
+  box-shadow: 0 0 0 .18em #DDEAF4, 0 0 0 .42em #05090F, 0 0 0 .54em #27B9AC, 0 0 2.6em .6em rgba(39,232,206,.85);
+}
+.fox-card.divine.death .fc-art { border-color: #C9D8E6; background: #04070C; }
+.fox-card.divine.death.is-live { background: none; box-shadow: 0 0 1.4em .1em rgba(39,232,206,.75); }
+.fox-card.divine.death.is-live .fc-art { background: none; border-color: transparent; }
+.fox-card.divine.death .fc-num, .fox-card.divine.death .fc-stars { color: #EAF4FB; background: rgba(3,7,12,.9); border-color: #C9D8E6; box-shadow: 0 0 .7em rgba(39,232,206,.85); }
+.fox-card.divine.death .fc-stars { color: #C8FFF4; text-shadow: 0 0 .4em #27E8CE; }
+.fox-card.divine.death .fc-name {
+  background-image: linear-gradient(100deg, #FFFFFF, #A9BDD0 16%, #5FEFDC 32%, #FFFFFF 46%, #DDEAF4 56%, #35D8C4 74%, #DDEAF4 88%, #FFFFFF);
+  filter: drop-shadow(0 .05em 0 #04070C) drop-shadow(0 0 .08em #04070C) drop-shadow(0 0 .35em rgba(39,232,206,1));
+}
+.fox-card.divine.death .fc-rarity { color: #04110F; border-color: #EAF4FB; box-shadow: 0 0 1.3em rgba(39,232,206,.95); background-image: linear-gradient(90deg, #5B7088, #F4FBFF, #5FEFDC, #FFFFFF, #5B7088); }
+.ec-nimbus.reap img { animation-duration: 90s; } .ec-nimbus.reap img + img { animation-duration: 200s; }
+.fox-card.locked.divine.death { background: linear-gradient(125deg, #05090F, #3B4C5E 30%, #05090F 50%, #4F6478 72%, #05090F); box-shadow: 0 0 1.6em rgba(39,232,206,.35); }
+.fox-card.locked.divine.death .fc-art { border-color: #4F6478; background: radial-gradient(circle at 50% 42%, #C9D8E6 0, #7E93A8 24%, #27E8CE 26%, rgba(20,120,120,.45) 34%, rgba(8,34,42,.5) 54%, #04070C 76%); }
+.fox-card.locked.divine.death .fc-q { color: rgba(4,10,16,.55); }
+
+/* живая версия (fox-foil.js) рисует фольгу сама */
+.fc-live { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+
+/* рубашка */
+.fox-back {
+  position: relative; width: 30em; height: 40em; box-sizing: border-box; overflow: hidden;
+  border-radius: 2em; border: .28em solid #5A1747; color: #fff; text-align: center;
+  background: radial-gradient(circle at 50% 45%, #FF9FCB, #E0559C 55%, #8E2A72);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+.fox-back::before {
+  content: ''; position: absolute; inset: 0; opacity: .22;
+  background-image: radial-gradient(circle, #fff 12%, transparent 14%), radial-gradient(circle, #fff 8%, transparent 10%);
+  background-size: 4em 4em; background-position: 0 0, 2em 2em;
+}
+.fox-back svg { position: absolute; left: 50%; top: 45%; width: 17em; transform: translate(-50%, -50%); filter: drop-shadow(0 .4em 0 rgba(90,23,71,.45)); }
+.fox-back img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.fox-back b { position: absolute; left: 0; right: 0; bottom: 1.95em; z-index: 2; font-size: 1.75em; font-weight: 900; letter-spacing: .16em; text-indent: .16em; color: #FFE9A8; text-shadow: 0 .06em 0 #8A4B12, 0 0 .5em rgba(60,10,60,.9); }
+
+/* ещё не открытая карточка в коллекции */
+.fox-card.locked { --c1: #4A3B57; --c2: #2C2036; --ink: #120A19; }
+.fox-card.locked .fc-art { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #5B4969, #2C2036); }
+.fox-card.locked .fc-q { font-size: 12em; font-weight: 900; color: rgba(255,255,255,.22); }
+.fox-card.locked .fc-num { opacity: .6; }
