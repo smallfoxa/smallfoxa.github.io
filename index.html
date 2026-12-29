@@ -102,6 +102,8 @@
     .flash.bad { background: #5b1f35; }
     .got { margin: 0; padding: 16px 16px 0; text-align: center; font-size: 21px; font-weight: 800; }
 
+    .prices { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 18px; }
+
     .top { max-width: 620px; margin: 26px 0 0; padding: 0; list-style: none; counter-reset: n; }
     .top a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 11px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
     .top a::before { counter-increment: n; content: counter(n); color: var(--pink); font-weight: 800; }
@@ -189,7 +191,10 @@
     let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
     let mode = 'all', picks = [], partner = null, give = '', want = '', onlySpare = true, onlyNew = true;
     const CHAT = 'https://www.twitch.tv/popout/smallfoxa/chat';
+    const FORMS = { common: ['звичайна', 'звичайні', 'звичайних'], rare: ['рідкісна', 'рідкісні', 'рідкісних'], epic: ['епічна', 'епічні', 'епічних'], legendary: ['легендарна', 'легендарні', 'легендарних'] };
     const NEXT = { common: ['rare', 'рідкісна'], rare: ['epic', 'епічна'], epic: ['legendary', 'легендарна'], legendary: ['mythic', 'міфічна'] };
+    const need = r => (typeof data.craft === 'number' ? data.craft : data.craft && data.craft[r]) || 0; // скільки дублікатів потрібно
+    const picked = () => (picks.length ? byId(picks[0]).rarity : '');
     const byId = id => data.cards.find(c => c.id === id);
     const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many);
 
@@ -358,7 +363,7 @@
     const spare = c => Math.max(0, count(c) - 1);
 
     function command() {
-      if (mode === 'craft') return picks.length === data.craft ? `!крафт ${picks.map(Number).sort((a, b) => a - b).join(' ')}` : '';
+      if (mode === 'craft') return picks.length && picks.length === need(picked()) ? `!крафт ${picks.map(Number).sort((a, b) => a - b).join(' ')}` : '';
       return partner && give && want ? `!обмін @${partner.name} ${Number(give)} ${Number(want)}` : '';
     }
 
@@ -373,15 +378,15 @@
           t.querySelector('.num')?.remove();
           if (n) t.insertAdjacentHTML('beforeend', `<b class="num">${n}</b>`);
         });
-        const r = picks.length ? byId(picks[0]).rarity : '';
-        text = !r ? `Обери ${data.craft} ${plural(data.craft, 'дублікат', 'дублікати', 'дублікатів')} однієї рідкості.` : `${PLURAL[r]}: обрано ${picks.length} з ${data.craft}.`;
+        const r = picked();
+        text = !r ? 'Обери дублікати однієї рідкості.' : `${PLURAL[r]}: обрано ${picks.length} з ${need(r)}.`;
       } else {
         $('main').querySelectorAll('[data-give]').forEach(t => t.setAttribute('aria-pressed', t.dataset.give === give));
         $('main').querySelectorAll('[data-want]').forEach(t => t.setAttribute('aria-pressed', t.dataset.want === want));
         text = !give && !want ? 'Обери одну свою картку й одну чужу.' : `Віддаєш: ${give ? `«${esc(byId(give).name)}»` : 'ще не обрано'}. Отримуєш: ${want ? `«${esc(byId(want).name)}»` : 'ще не обрано'}.`;
       }
       if (!$('cmdText')) return;
-      if (cmd && live) text = mode === 'craft' ? `Обрано ${data.craft} з ${data.craft}. Вийде випадкова ${NEXT[byId(picks[0]).rarity][1]} картка.` : `${text}${count(byId(give)) === 1 ? ' Це твоя остання копія!' : ''}`;
+      if (cmd && live) text = mode === 'craft' ? `Обрано ${picks.length} з ${need(picked())}. Вийде випадкова ${NEXT[byId(picks[0]).rarity][1]} картка.` : `${text}${count(byId(give)) === 1 ? ' Це твоя остання копія!' : ''}`;
       else if (cmd) text = (copied === true ? `<b>Скопійовано!</b> Встав у чат з акаунта ${esc(user.name)}.${mode === 'trade' ? ` ${esc(partner.name)} має відповісти !так протягом 5 хвилин.` : ''}` : copied === false ? 'Виділи команду, скопіюй її та встав у чат.' : text) + `<br><code>${esc(cmd)}</code>`;
       $('cmdText').innerHTML = text;
       $('copy').disabled = !cmd;
@@ -393,13 +398,14 @@
       const parts = Object.keys(NEXT).map(r => {
         const list = data.cards.filter(c => c.rarity === r && spare(c)), have = list.reduce((n, c) => n + spare(c), 0);
         if (!have) return '';
-        const need = data.craft - have;
-        return `<section style="--tone:${TONE[r]}"><div class="row"><h3>${PLURAL[r]} <span>дублікатів: ${have}</span></h3>${need > 0
-          ? `<span>Бракує ще ${need}, і буде ${NEXT[r][1]}</span>`
-          : `<button type="button" class="plain" data-auto="${r}">Обрати ${data.craft} автоматично</button>`}</div><div class="grid mini">${list.map(c => pickTile(c, count(c), 'data-pick')).join('')}</div></section>`;
+        const lack = need(r) - have;
+        return `<section style="--tone:${TONE[r]}"><div class="row"><h3>${PLURAL[r]} <span>дублікатів: ${have}</span></h3>${lack > 0
+          ? `<span>Бракує ще ${lack}, і буде ${NEXT[r][1]}</span>`
+          : `<button type="button" class="plain" data-auto="${r}">Обрати ${need(r)} автоматично</button>`}</div><div class="grid mini">${list.map(c => pickTile(c, count(c), 'data-pick')).join('')}</div></section>`;
       }).join('');
       $('main').innerHTML = `${head()}
-        <p class="note">${data.craft} ${plural(data.craft, 'дублікат', 'дублікати', 'дублікатів')} однієї рідкості перетворюються на випадкову картку на сходинку вище, аж до міфічної. Остання копія кожної картки завжди лишається в тебе.</p>
+        <p class="note">Дублікати однієї рідкості перетворюються на випадкову картку на сходинку вище. Остання копія кожної картки завжди лишається в тебе.</p>
+        <ul class="prices">${Object.keys(NEXT).map(r => `<li><b style="color:${TONE[r]}">${need(r)} ${plural(need(r), ...FORMS[r])}</b> → <b style="color:${TONE[NEXT[r][0]]}">${NEXT[r][1]}</b></li>`).join('')}</ul>
         ${parts ? parts + bar() : '<p class="note">Дублікатів поки немає. Вони з’являться, коли випаде картка, яка в тебе вже є.</p>'}`;
       sync();
     }
@@ -430,14 +436,14 @@
     function pickSpare(id) {
       const c = byId(id), mine = picks.filter(x => x === id).length;
       if (picks.length && byId(picks[0]).rarity !== c.rarity) picks = [];
-      if (mine && (mine >= spare(c) || picks.length >= data.craft)) picks = picks.filter(x => x !== id);
-      else if (picks.length < data.craft) picks.push(id);
+      if (mine && (mine >= spare(c) || picks.length >= need(c.rarity))) picks = picks.filter(x => x !== id);
+      else if (picks.length < need(c.rarity)) picks.push(id);
       sync();
     }
     function autoPick(r) {
       const left = data.cards.filter(c => c.rarity === r && spare(c)).map(c => ({ id: c.id, n: spare(c) }));
       picks = [];
-      while (picks.length < data.craft) { const best = left.reduce((a, b) => (b.n > a.n ? b : a)); best.n--; picks.push(best.id); }
+      while (picks.length < need(r)) { const best = left.reduce((a, b) => (b.n > a.n ? b : a)); best.n--; picks.push(best.id); }
       sync();
     }
     async function copy() {
