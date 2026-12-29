@@ -111,7 +111,7 @@
 
   <footer><div class="wrap">
     <p id="updated"></p>
-    <p>Картки витягують за бали каналу на <a href="https://www.twitch.tv/smallfoxa">twitch.tv/smallfoxa</a>. Нові з’являються тут приблизно за 10 хвилин.</p>
+    <p>Картки витягують за бали каналу<span id="donate"></span> на <a href="https://www.twitch.tv/smallfoxa">twitch.tv/smallfoxa</a>. Нові з’являються тут приблизно за 10 хвилин.</p>
   </div></footer>
 
   <dialog id="view" aria-label="Картка">
@@ -139,6 +139,7 @@
     const PLURAL = { common: 'Звичайні', rare: 'Рідкісні', epic: 'Епічні', legendary: 'Легендарні', mythic: 'Міфічні', divine: 'Божественні' };
     let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
 
+    const how = () => `нагорода «${esc(data.reward)}» за бали каналу${data.donateFrom ? ` або подяка за донат від ${data.donateFrom} ₴` : ''} на стрімі SMALLFOXA`;
     const clean = s => String(s || '').trim().replace(/^@/, '');
     const count = c => (user && user.cards[c.id]) || 0;
     const nickFromUrl = () => { try { return clean(decodeURIComponent(location.hash.slice(1))); } catch (_) { return ''; } };
@@ -173,10 +174,10 @@
     function renderTop(missing) {
       const top = data.users.filter(u => u.owned).slice(0, 10);
       $('main').innerHTML = (missing
-        ? `<h2>Колекції «${esc(missing)}» поки немає</h2><p class="note">Перевір, чи правильно написано нік. Якщо карток ще немає, витягни першу за бали каналу: нагорода «${esc(data.reward)}» на стрімі SMALLFOXA.</p>` : '')
+        ? `<h2>Колекції «${esc(missing)}» поки немає</h2><p class="note">Перевір, чи правильно написано нік. Якщо карток ще немає, витягни першу: ${how()}.</p>` : '')
         + (top.length
           ? `<h2${missing ? ' style="margin-top:34px"' : ''}>Найбільші колекції</h2><ol class="top">${top.map(u => `<li><a href="#${esc(encodeURIComponent(u.name))}"><strong>${esc(u.name)}</strong><span>${u.owned} / ${data.cards.length}</span></a></li>`).join('')}</ol>`
-          : missing ? '' : `<h2>Колекцій ще немає</h2><p class="note">Стань першим: нагорода «${esc(data.reward)}» за бали каналу на стрімі SMALLFOXA.</p>`);
+          : missing ? '' : `<h2>Колекцій ще немає</h2><p class="note">Стань першим: ${how()}.</p>`);
       document.title = 'Лисячі картки SMALLFOXA';
     }
 
@@ -246,6 +247,7 @@
       data = d;
       data.users.forEach(u => { u.owned = data.cards.filter(c => u.cards[c.id] > 0).length; });
       data.users.sort((a, b) => b.owned - a.owned);
+      if (d.donateFrom) $('donate').textContent = ` або отримують у подяку за донат від ${d.donateFrom} ₴`;
       if (d.updated) $('updated').textContent = `Останню картку витягнуто ${new Date(d.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
       route();
     }).catch(() => { $('main').innerHTML = '<h2>Не вдалося завантажити колекції</h2><p class="note">Онови сторінку за хвилину.</p>'; });
