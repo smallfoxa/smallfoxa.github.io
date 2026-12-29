@@ -443,7 +443,8 @@ window.FoxFoil = (() => {
     const p = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     loc = Object.fromEntries(['uImg', 'uDepth', 'uTilt', 'uTime', 'uLevel'].map(n => [n, gl.getUniformLocation(prog, n)]));
-    for (let unit = 0; unit < 2; unit++) {
+    rearReady = false;
+    for (let unit = 0; unit < 4; unit++) { // 0–1 — лицо, 2–3 — рубашка для вращения
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE);
@@ -503,21 +504,52 @@ window.FoxFoil = (() => {
     return [Math.sin(t * 1.15) * .85 + Math.sin(t * .47) * .15, Math.cos(t * .83) * .7];
   }
 
+  // Рубашка на обороте: грузим один раз, дальше она ждёт в видеопамяти
+  let rearReady = false;
+  function loadRear() {
+    const c = window.FoxCard.BACK, was = gl;
+    if (rearReady) return;
+    Promise.all([load(c.image), load(depthUrl(c))]).then(([img, depth]) => {
+      if (!gl || gl !== was) return;
+      gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.activeTexture(gl.TEXTURE3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, prepareDepth(depth));
+      rearReady = true;
+    }).catch(() => {}); // останется обычная картинка рубашки
+  }
+  // Сильный поворот не должен растягивать параллакс: дальше предела он просто останавливается
+  const soft = (deg, by) => Math.tanh(deg / by) * 1.1;
+  const limit = v => Math.max(-1.2, Math.min(1.2, v));
+
   /** Оживляет карточку. tiltEl — обёртка, которая наклоняется вместе с параллаксом. delay — мс до начала покачивания.
-   *  host/art — что оживляем: лицо карточки или рубашку */
-  function animate(root, card, { tiltEl = null, delay = 0, host = '.fox-card', art: artSel = '.fc-art' } = {}) {
+   *  host/art — что оживляем: лицо карточки или рубашку.
+   *  spin — функция (now) => { yaw, pitch, sway }: карточку крутят рукой, на обороте видна .fox-back внутри tiltEl */
+  function animate(root, card, { tiltEl = null, delay = 0, host = '.fox-card', art: artSel = '.fc-art', spin = null } = {}) {
     const my = ++run;
     stopFx();
     const art = root.querySelector(artSel);
     const t0 = performance.now();
-    let live = false;
+    let live = false, turned = false, rearOn = false;
+    const rear = spin && tiltEl.querySelector('.fox-back');
+    const level = LEVEL[window.FoxCard.skin(card)] || LEVEL[card.rarity] || 0;
+
+    // Какая сторона сейчас рисуется на холсте. Меняем её ровно на ребре, поэтому подмены не видно
+    function side() {
+      const want = turned && rearReady;
+      if (want === rearOn) return;
+      rearOn = want;
+      if (want) rear.appendChild(canvas); else art.insertBefore(canvas, art.querySelector('.fc-shine'));
+      gl.uniform1i(loc.uImg, want ? 2 : 0); gl.uniform1i(loc.uDepth, want ? 3 : 1);
+      gl.uniform1f(loc.uLevel, want ? LEVEL.back : level);
+    }
 
     if (init()) {
+      gl.uniform1i(loc.uImg, 0); gl.uniform1i(loc.uDepth, 1);
+      if (spin) loadRear();
       Promise.all([load(card.image), load(depthUrl(card))]).then(([img, depth]) => {
         if (my !== run || !gl) return;
         gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
         gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, prepareDepth(depth));
-        gl.uniform1f(loc.uLevel, LEVEL[window.FoxCard.skin(card)] || LEVEL[card.rarity] || 0);
+        gl.uniform1f(loc.uLevel, level);
         live = true;
         frame(performance.now(), true);
         art.insertBefore(canvas, art.querySelector('.fc-shine'));
@@ -537,14 +569,24 @@ window.FoxFoil = (() => {
       if (my !== run) return;
       const t = Math.max(0, now - t0 - delay) / 1000;
       const ease = Math.min(1, t / .8);
-      const [x, y] = tiltAt(t).map(v => v * ease);
-      if (tiltEl) tiltEl.style.transform = `perspective(2200px) rotateY(${(x * 15).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+      let [x, y] = tiltAt(t).map(v => v * ease);
+      if (spin) {
+        const s = spin(now);
+        const yaw = x * 15 * s.sway + s.yaw, pitch = -y * 8 * s.sway + s.pitch;
+        const near = Math.round(yaw / 180), local = yaw - near * 180; // угол к той стороне, что смотрит на зрителя
+        turned = near % 2 !== 0;
+        tiltEl.classList.toggle('turned', turned);
+        tiltEl.style.transform = `perspective(2200px) rotateX(${pitch.toFixed(2)}deg) rotateY(${(yaw % 360).toFixed(2)}deg)`;
+        x = limit(x * s.sway + soft(local - x * 15 * s.sway, 22)); y = limit(y * s.sway - soft(s.pitch, 20));
+      } else if (tiltEl) tiltEl.style.transform = `perspective(2200px) rotateY(${(x * 15).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
       if (live && gl) {
+        side();
         gl.uniform2f(loc.uTilt, x, y);
         gl.uniform1f(loc.uTime, (now - t0) / 1000);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        if (window.FoxTails) window.FoxTails.draw((now - t0) / 1000, Math.min(1, (now - t0) / 1700), [x, y]);
-        if (orbit) window.FoxOrbit.draw((now - t0) / 1000, Math.min(1, (now - t0) / 1700));
+        if (turned) { /* хвосты и стихии за рубашкой не видны */ }
+        else if (window.FoxTails) window.FoxTails.draw((now - t0) / 1000, Math.min(1, (now - t0) / 1700), [x, y]);
+        if (orbit && !turned) window.FoxOrbit.draw((now - t0) / 1000, Math.min(1, (now - t0) / 1700));
       }
       if (!once) requestAnimationFrame(frame);
     }

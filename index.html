@@ -117,7 +117,13 @@
     html:has(dialog[open]) { overflow: hidden; }
     dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: radial-gradient(circle at 50% 45%, #3b2359, #130d1c 72%); color: inherit; overflow: hidden; }
     dialog[open] { display: flex; flex-direction: column; }
-    #area { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    #area { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #area.held { cursor: grabbing; }
+    .rear { position: absolute; inset: 0; transform: scaleX(-1); visibility: hidden; }
+    .rear .fox-back { box-shadow: 0 0 2em var(--tone); }
+    .turned .face { visibility: hidden; } .turned .rear { visibility: visible; }
+    #hint { position: absolute; left: 12px; right: 12px; bottom: 6px; z-index: 6; margin: 0; text-align: center; color: #f6effb; text-shadow: 0 1px 6px #130d1c; pointer-events: none; transition: opacity .4s; }
+    #hint.off { opacity: 0; }
     #big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
     .bar { display: flex; justify-content: center; gap: 10px; padding: 10px 12px 18px; }
     .bar button { min-height: 48px; padding: 0 18px; border-radius: 12px; background: #43345a; font-weight: 700; }
@@ -166,7 +172,7 @@
 
   <dialog id="view" aria-label="Картка">
     <p class="got" id="got" role="status" hidden></p>
-    <div id="area"><div id="big"></div></div>
+    <div id="area"><div id="big"></div><p id="hint">Крути картку мишкою або пальцем</p></div>
     <div class="bar">
       <button type="button" id="prev">← Назад</button>
       <button type="button" id="close">Закрити</button>
@@ -178,14 +184,14 @@
   <script src="/js/fox-gems.js?v=2"></script>
   <script src="/js/fox-orbit.js?v=5"></script>
   <script src="/js/fox-tails.js?v=2"></script>
-  <script src="/js/fox-foil.js?v=9"></script>
+  <script src="/js/fox-foil.js?v=10"></script>
   <script src="/js/fox-eclipse.js?v=2"></script>
   <script src="/js/fox-reaper.js?v=1"></script>
   <script>
   // Публичная страница коллекций. Публикуется программой как index.html (fox-site.js)
   (() => {
     const $ = id => document.getElementById(id);
-    const { front, locked, esc, skin } = window.FoxCard;
+    const { front, back: backSide, locked, esc, skin } = window.FoxCard;
     const TONE = { common: '#FF8CC0', rare: '#6BC0F7', epic: '#BE95F5', legendary: '#F5C04A', mythic: '#9CF7E8', divine: '#FFE08A' };
     const PLURAL = { common: 'Звичайні', rare: 'Рідкісні', epic: 'Епічні', legendary: 'Легендарні', mythic: 'Міфічні', divine: 'Божественні' };
     let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
@@ -503,15 +509,56 @@
       const w = $('area').clientWidth, h = $('area').clientHeight, wide = shown[index]?.rarity === 'divine';
       $('big').style.fontSize = `${Math.max(4, wide ? Math.min(h / 61, w / 50) : Math.min(h / 50, w / 36))}px`;
     }
-    function show(i) {
+    // Крутимо картку рукою. Відпустили — вона докручується за інерцією і плавно стає лицем або сорочкою
+    const PULL = 3.2, turn = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, goal: 0, sway: 1, held: null, x: 0, y: 0, moved: 0, at: 0 };
+    function straight() { Object.assign(turn, { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, goal: 0, sway: 1, at: 0 }); }
+    function spin(now) {
+      const dt = Math.min(.05, turn.at ? (now - turn.at) / 1000 : 0);
+      turn.at = now;
+      if (turn.held === null) {
+        const step = (pos, v, goal, k) => { const d = pos - goal, c = (v + k * d) * dt, e = Math.exp(-k * dt); return [goal + (d + c) * e, (v - k * c) * e]; };
+        [turn.yaw, turn.vYaw] = step(turn.yaw, turn.vYaw, turn.goal, PULL);
+        [turn.pitch, turn.vPitch] = step(turn.pitch, turn.vPitch, 0, 5);
+      }
+      const calm = turn.held === null && Math.abs(turn.yaw - turn.goal) < 12;
+      turn.sway += ((calm ? 1 : 0) - turn.sway) * (1 - Math.exp(-dt * (calm ? 2 : 8)));
+      return turn;
+    }
+    function release(e) {
+      if (turn.held !== e.pointerId) return;
+      turn.held = null; $('area').classList.remove('held');
+      if (e.type !== 'pointerup' || performance.now() - turn.moved > 80) turn.vYaw = turn.vPitch = 0;
+      turn.vYaw = Math.max(-1800, Math.min(1800, turn.vYaw));
+      turn.goal = Math.round((turn.yaw + turn.vYaw / PULL) / 180) * 180;
+    }
+    const flip = dir => { if (turn.held === null) turn.goal += 180 * dir; $('hint').classList.add('off'); };
+    $('area').addEventListener('pointerdown', e => {
+      if (turn.held !== null || e.button) return;
+      Object.assign(turn, { held: e.pointerId, x: e.clientX, y: e.clientY, vYaw: 0, vPitch: 0, moved: performance.now() });
+      $('area').setPointerCapture(e.pointerId); $('area').classList.add('held');
+    });
+    $('area').addEventListener('pointermove', e => {
+      if (turn.held !== e.pointerId) return;
+      const now = performance.now(), dt = Math.max(.004, (now - turn.moved) / 1000), k = 190 / Math.max(260, $('big').clientWidth);
+      const dYaw = (e.clientX - turn.x) * k, dPitch = -(e.clientY - turn.y) * k * .6 * Math.max(0, 1 - (turn.pitch / 55) ** 2);
+      if (!dYaw && !dPitch) return;
+      turn.yaw += dYaw; turn.pitch = Math.max(-52, Math.min(52, turn.pitch + dPitch));
+      turn.vYaw += (dYaw / dt - turn.vYaw) * .5; turn.vPitch += (dPitch / dt - turn.vPitch) * .5;
+      turn.x = e.clientX; turn.y = e.clientY; turn.moved = now;
+      $('hint').classList.add('off');
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => $('area').addEventListener(n, release));
+    $('area').addEventListener('dragstart', e => e.preventDefault());
+
+    function show(i, again) {
       index = (i + shown.length) % shown.length;
       const card = shown[index];
-      fit();
-      $('big').innerHTML = `<div class="tilt">${front(card, { count: count(card) })}</div>`;
-      window.FoxFoil.animate($('big'), card, { tiltEl: $('big').firstElementChild });
+      fit(); if (!again) straight();
+      $('big').innerHTML = `<div class="tilt" style="--tone:${TONE[card.rarity]}"><div class="face">${front(card, { count: count(card) })}</div><div class="rear">${backSide()}</div></div>`;
+      window.FoxFoil.animate($('big'), card, { tiltEl: $('big').firstElementChild, spin });
       if (card.rarity === 'divine') {
         const set = skin(card) === 'death' ? 1 : 0;
-        if (!gems[set]) gems[set] = window.FoxGems.load(set).then(() => { if ($('view').open && shown[index] === card) show(index); });
+        if (!gems[set]) gems[set] = window.FoxGems.load(set).then(() => { if ($('view').open && shown[index] === card) show(index, true); }); // не збиваємо обертання
       }
     }
     const gems = [];
@@ -530,6 +577,8 @@
     addEventListener('keydown', e => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (step && $('view').open && shown.length > 1) { e.preventDefault(); show(index + step); }
+      const over = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (over && $('view').open) { e.preventDefault(); flip(over); }
     });
 
     $('main').addEventListener('click', e => {
