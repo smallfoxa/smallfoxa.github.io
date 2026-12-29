@@ -58,6 +58,50 @@
     .tile .fox-card { font-size: calc(100cqw / 30); }
     button.tile:hover { transform: translateY(-5px); }
 
+    .modes { display: inline-flex; gap: 4px; margin: 0 0 20px; padding: 4px; border-radius: 14px; background: var(--panel); }
+    .modes button { min-height: 44px; padding: 0 20px; border-radius: 10px; background: none; font-weight: 700; color: var(--soft); }
+    .modes button:hover { color: #fff; }
+    .modes button[aria-pressed=true] { background: #fff; color: #5a1747; }
+    .grid.mini { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 20px 16px; }
+    .pick { position: relative; }
+    .pick[aria-pressed=true] { transform: translateY(-5px); outline: 4px solid #fff; outline-offset: 3px; }
+    .pick:focus-visible { outline: 3px solid var(--pink); outline-offset: 5px; }
+    .pick .num { position: absolute; z-index: 3; left: 50%; top: 50%; min-width: 46px; padding: 3px 10px; transform: translate(-50%, -50%); border-radius: 23px; background: #fff; color: #5a1747; font-size: 24px; font-weight: 800; text-align: center; }
+    .plain { min-height: 44px; padding: 0 18px; border-radius: 12px; background: #43345a; font-weight: 700; }
+    .plain:hover { background: #55436f; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 34px 0 18px; }
+    .row h3 { margin: 0; }
+    .partner { margin: 16px 0 0; }
+    .partner input { background: var(--panel); border-color: var(--line); }
+    .swap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 26px; }
+    .swap h3 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+    .swap .only { margin: 8px 0 0; }
+    .pile { max-height: 560px; margin-top: 14px; padding: 12px 12px 20px; overflow-y: auto; border-radius: 14px; background: var(--panel); }
+    .cmd { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 30px; padding: 14px 18px; border-radius: 16px; background: #3a2350; box-shadow: 0 10px 34px rgba(8,2,18,.65); }
+    .cmd p { flex: 1 1 260px; margin: 0; overflow-wrap: anywhere; }
+    .cmd code { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 7px; background: #1c1128; font: 600 16px/1.5 Consolas, 'SF Mono', monospace; user-select: all; }
+    .cmd div { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cmd .go { min-height: 48px; padding: 0 20px; border-radius: 12px; background: #d4287f; font-weight: 800; }
+    .cmd .go:hover { background: #e5398f; }
+    .cmd .go:disabled { background: #5b4a6d; color: #cbbcd9; cursor: default; }
+
+    .account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; }
+    .account .plain { background: rgba(27,12,56,.72); } .account .plain:hover { background: #1b0c38; }
+    .twitch { min-height: 48px; padding: 0 20px; border-radius: 12px; background: #7a3ff2; color: #fff; font-weight: 800; }
+    .twitch:hover { background: #8d57f7; }
+    .modes button b { display: inline-block; min-width: 24px; margin-left: 6px; padding: 0 7px; border-radius: 12px; background: #d4287f; color: #fff; font-size: 15px; line-height: 24px; }
+    .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .offers li { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--panel); }
+    .offers p { margin: 0; overflow-wrap: anywhere; } .offers small { color: var(--soft); font-size: 15px; }
+    .offers .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .offers .pair span { display: block; margin-bottom: 8px; font-weight: 700; }
+    .offers .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+    .offers .warn { color: #ffd36b; }
+    .go { min-height: 48px; padding: 0 20px; border-radius: 12px; background: #d4287f; font-weight: 800; } .go:hover { background: #e5398f; }
+    .go:disabled, .plain:disabled { background: #5b4a6d; color: #cbbcd9; cursor: default; }
+    .flash { max-width: 46em; margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: #3a2350; }
+    .flash.bad { background: #5b1f35; }
+    .got { margin: 0; padding: 16px 16px 0; text-align: center; font-size: 21px; font-weight: 800; }
+
     .top { max-width: 620px; margin: 26px 0 0; padding: 0; list-style: none; counter-reset: n; }
     .top a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 11px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
     .top a::before { counter-increment: n; content: counter(n); color: var(--pink); font-weight: 800; }
@@ -82,12 +126,15 @@
       header .wrap { grid-template-columns: minmax(0, 1fr); padding: 34px 0 70px; }
       .fan { display: none; }
       .meters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .swap { grid-template-columns: minmax(0, 1fr); } .pile { max-height: 420px; }
     }
     @media (max-width: 480px) {
       body { font-size: 16px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
       .meters { gap: 8px; } .meter { padding: 8px 9px 10px; } .meter span { font-size: 13px; }
       form button { padding: 13px 16px; }
+      .modes { display: flex; } .modes button { flex: 1; padding: 0 6px; }
+      .cmd { bottom: 6px; padding: 12px; } .cmd div { width: 100%; } .cmd .go { flex: 1; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tile { transition: none; } }
   </style>
@@ -102,6 +149,7 @@
           <input id="nick" name="nick" aria-label="Нік на Twitch" placeholder="Нік на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>
           <button type="submit">Показати</button>
         </form>
+        <div class="account" id="account" hidden></div>
       </div>
       <div class="fan" aria-hidden="true"><img src="/assets/cards/back.jpg" alt=""><img src="/assets/cards/back.jpg" alt=""><img src="/assets/cards/back.jpg" alt=""></div>
     </div>
@@ -111,10 +159,11 @@
 
   <footer><div class="wrap">
     <p id="updated"></p>
-    <p>Картки витягують за бали каналу<span id="donate"></span> на <a href="https://www.twitch.tv/smallfoxa">twitch.tv/smallfoxa</a>. Нові з’являються тут приблизно за 10 хвилин.</p>
+    <p>Картки витягують за бали каналу<span id="donate"></span> на <a href="https://www.twitch.tv/smallfoxa">twitch.tv/smallfoxa</a>. Нові з’являються тут <span id="soon">приблизно за 10 хвилин</span>.</p>
   </div></footer>
 
   <dialog id="view" aria-label="Картка">
+    <p class="got" id="got" role="status" hidden></p>
     <div id="area"><div id="big"></div></div>
     <div class="bar">
       <button type="button" id="prev">← Назад</button>
@@ -138,6 +187,11 @@
     const TONE = { common: '#FF8CC0', rare: '#6BC0F7', epic: '#BE95F5', legendary: '#F5C04A', mythic: '#9CF7E8', divine: '#FFE08A' };
     const PLURAL = { common: 'Звичайні', rare: 'Рідкісні', epic: 'Епічні', legendary: 'Легендарні', mythic: 'Міфічні', divine: 'Божественні' };
     let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
+    let mode = 'all', picks = [], partner = null, give = '', want = '', onlySpare = true, onlyNew = true;
+    const CHAT = 'https://www.twitch.tv/popout/smallfoxa/chat';
+    const NEXT = { common: ['rare', 'рідкісна'], rare: ['epic', 'епічна'], epic: ['legendary', 'легендарна'], legendary: ['mythic', 'міфічна'] };
+    const byId = id => data.cards.find(c => c.id === id);
+    const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many);
 
     const how = () => `нагорода «${esc(data.reward)}» за бали каналу${data.donateFrom ? ` або подяка за донат від ${data.donateFrom} ₴${data.donateGoal ? ` на ціль «${esc(data.donateGoal)}»` : ''}` : ''} на стрімі SMALLFOXA`;
     const clean = s => String(s || '').trim().replace(/^@/, '');
@@ -151,8 +205,249 @@
       return `<button type="button" class="tile" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.rarityName)}">${front(small, { count: n }).replace(/<img /g, '<img loading="lazy" ')}</button>`;
     }
 
+    // ---------- Сервер: вхід через Twitch, крафт і обмін без програми ----------
+    const SAVED = 'fox-session';
+    const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }, set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (_) {} } };
+    let live = null, me = null, session = store.get(SAVED), flash = null, busy = false, meAt = 0;
+    const mine = () => !!me && !!user && user.name.toLowerCase() === me.name.toLowerCase();
+    const flashHtml = () => (flash ? `<p class="flash${flash.bad ? ' bad' : ''}" role="status">${esc(flash.text)}</p>` : '');
+    const setFlash = (text, bad = false) => { flash = text ? { text, bad } : null; };
+
+    async function ask(path, body) {
+      const r = await fetch(live.api + path, { method: body ? 'POST' : 'GET', headers: { ...(session ? { authorization: `Bearer ${session}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: AbortSignal.timeout(10000) })
+        .catch(() => { throw new Error('Сервер не відповідає. Спробуй за хвилину.'); });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401 && path !== '/login') forget();
+      if (!r.ok) throw new Error(d.error || 'Щось пішло не так. Спробуй пізніше.');
+      return d;
+    }
+    function forget() { session = ''; me = null; store.set(SAVED, ''); renderAccount(); }
+    function measure() {
+      data.users.forEach(u => { u.owned = data.cards.filter(c => u.cards[c.id] > 0).length; });
+      data.users.sort((a, b) => b.owned - a.owned);
+    }
+    // Свої картки беремо з відповіді сервера: вона завжди свіжіша за загальний список
+    function takeMe(m) {
+      me = m; meAt = Date.now();
+      let u = data.users.find(x => x.name.toLowerCase() === m.name.toLowerCase());
+      if (!u) data.users.push(u = { name: m.name });
+      u.cards = m.cards;
+      measure();
+      renderAccount();
+    }
+    async function loadLive() {
+      const d = await ask('/collections');
+      const keep = user && user.name.toLowerCase(), other = partner && partner.name.toLowerCase();
+      Object.assign(data, d);
+      measure();
+      if (me) takeMe(me);
+      const find = n => (n && data.users.find(u => u.name.toLowerCase() === n)) || null;
+      user = find(keep); partner = find(other);
+    }
+
+    function login() {
+      const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      try { sessionStorage.setItem('fox-state', state); } catch (_) {}
+      location.href = `https://id.twitch.tv/oauth2/authorize?${new URLSearchParams({ response_type: 'token', client_id: live.clientId, redirect_uri: `${location.origin}/`, scope: '', state })}`;
+    }
+    // Twitch повертає глядача сюди з ключем після #. Одразу прибираємо його з адреси
+    const back = (() => {
+      const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+      const token = h.get('access_token'), denied = q.get('error') || h.get('error');
+      if (!token && !denied) return null;
+      let want = ''; try { want = sessionStorage.getItem('fox-state') || ''; sessionStorage.removeItem('fox-state'); } catch (_) {}
+      history.replaceState(null, '', location.pathname);
+      return { token, denied, ok: !!want && want === (h.get('state') || q.get('state')) };
+    })();
+
+    async function startLive() {
+      live = data.server;
+      try { await loadLive(); } catch (err) { data.craft = 0; data.trade = false; live = null; return setFlash('Крафт і обмін зараз недоступні, але колекції можна дивитися. Спробуй за кілька хвилин.', true); }
+      $('soon').textContent = 'майже одразу';
+      if (back && back.token && back.ok) {
+        try { const r = await ask('/login', { token: back.token }); session = r.session; store.set(SAVED, session); takeMe(r.me); history.replaceState(null, '', `#${encodeURIComponent(me.name)}`); } catch (err) { setFlash(err.message, true); }
+      } else if (back) setFlash(back.denied ? 'Вхід скасовано.' : 'Не вдалося увійти. Спробуй ще раз.', true);
+      else if (session) try { takeMe(await ask('/me')); } catch (_) {}
+      renderAccount();
+    }
+    function renderAccount() {
+      const box = $('account');
+      box.hidden = !live;
+      if (!live) return;
+      box.innerHTML = me
+        ? `<span>Вітаємо, <b>${esc(me.name)}</b>!</span><button type="button" class="plain" data-acc="mine">Моя колекція</button><button type="button" class="plain" data-acc="out">Вийти</button>`
+        : '<button type="button" class="twitch" data-acc="in">Увійти через Twitch</button><span>щоб крафтити й мінятися</span>';
+    }
+    const loginNote = what => `<p class="note">${what}</p><button type="button" class="twitch" data-acc="in">Увійти через Twitch</button>`;
+    async function account(what) {
+      if (what === 'in') return login();
+      setFlash('');
+      if (what === 'mine') { if (mine()) route(); else location.hash = encodeURIComponent(me.name); return; }
+      ask('/logout', {}).catch(() => {});
+      forget(); route();
+    }
+    // Дія на сервері: поки чекаємо відповідь, друге натискання нічого не робить
+    async function act(path, body, done) {
+      if (busy) return;
+      busy = true; setFlash('');
+      $('main').querySelectorAll('.go, [data-yes], [data-no]').forEach(b => { b.disabled = true; });
+      try { const r = await ask(path, body); takeMe(r.me); done(r); } catch (err) {
+        setFlash(err.message, true);
+        if (me) try { takeMe(await ask('/me')); } catch (_) {}
+      } finally { busy = false; }
+      const ids = [...picks]; picks = [];
+      ids.forEach(id => { if (picks.filter(x => x === id).length < spare(byId(id))) picks.push(id); });
+      render();
+    }
+    const craftNow = () => act('/craft', { ids: picks }, r => {
+      const c = byId(r.card);
+      picks = [];
+      setFlash(`Є! «${c.name}», ${c.rarityName.toLowerCase()}${r.isNew ? ', нова у твоїй колекції' : ''}.`);
+      filter = ''; openCard(c.id, r.isNew ? 'Нова картка!' : 'Скрафчено!');
+    });
+    const offerNow = () => act('/offer', { to: partner.name, give, want }, () => { setFlash(`Пропозицію надіслано. ${partner.name} побачить її на сайті, коли увійде.`); give = want = ''; });
+    const answerNow = (id, yes) => act('/answer', { id, yes }, () => {
+      setFlash(yes ? 'Обмін відбувся! Нова картка вже у твоїй колекції.' : 'Готово, пропозицію прибрано.');
+      if (yes) loadLive().then(() => { if (user && mode === 'trade') render(); }).catch(() => {});
+    });
+    async function refresh() {
+      if (!live || !me || busy || Date.now() - meAt < 30000 || $('view').open) return;
+      meAt = Date.now();
+      try {
+        const m = await ask('/me'); await loadLive();
+        const changed = JSON.stringify([m.cards, m.incoming, m.outgoing]) !== JSON.stringify([me.cards, me.incoming, me.outgoing]);
+        takeMe(m);
+        if (changed && mine() && !picks.length && !give && !want) render();
+      } catch (_) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+
+    const left = until => { const h = Math.max(1, Math.round((until - Date.now()) / 3600000)); return h < 48 ? `${h} год` : `${Math.round(h / 24)} дн`; };
+    const still = id => { const c = byId(id); return `<div class="tile" role="img" aria-label="${esc(c.name)}, ${esc(c.rarityName)}">${front({ ...c, image: c.image.replace('/cards/', '/cards/thumb/') }, { count: 1 }).replace(/<img /g, '<img loading="lazy" ')}</div>`; };
+    function offersHtml() {
+      if (!me || !(me.incoming.length + me.outgoing.length)) return '';
+      const item = (o, incoming) => {
+        const mineCard = incoming ? o.want : o.give, theirs = incoming ? o.give : o.want;
+        return `<li><p><b>${esc(o.name)}</b> ${incoming ? 'пропонує обмін' : 'ще не відповідає'} <small>діє ще ${left(o.until)}</small></p>
+          <div class="pair"><div><span>Віддаєш</span>${still(mineCard)}</div><div><span>Отримуєш</span>${still(theirs)}</div></div>
+          ${!o.ok ? '<p class="warn">Однієї з карток уже немає, тому обмін зараз неможливий.</p>' : (me.cards[mineCard] === 1 ? '<p class="warn">Це твоя остання копія.</p>' : '') + (incoming && !me.cards[theirs] ? '<p>Такої картки в тебе ще немає.</p>' : '')}
+          <div class="acts">${incoming ? `<button type="button" class="go" data-yes="${o.id}"${o.ok ? '' : ' disabled'}>Обміняти</button><button type="button" class="plain" data-no="${o.id}">Відмовитися</button>` : `<button type="button" class="plain" data-no="${o.id}">Скасувати</button>`}</div></li>`;
+      };
+      const block = (title, list, incoming) => (list.length ? `<section style="--tone:#ff8cc0"><h3>${title} <span>${list.length}</span></h3><ul class="offers">${list.map(o => item(o, incoming)).join('')}</ul></section>` : '');
+      return block('Тобі пропонують', me.incoming, true) + block('Твої пропозиції', me.outgoing, false);
+    }
+
+    // ---------- Майстерня: крафт і обмін ----------
+    // Без сервера сайт лише готує команду. Виконує її програма, коли команда приходить у чат з акаунта власника
+    const head = () => {
+      if (live) {
+        const own = mine(), tab = own || !me, waiting = own ? me.incoming.length : 0;
+        const list = [['all', 'Колекція'], ...(tab && data.craft ? [['craft', 'Крафт']] : []), ...(tab && data.trade ? [['trade', 'Обмін']] : [])];
+        return `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
+          + (list.length > 1 ? `<div class="modes" role="group" aria-label="Розділ">${list.map(([id, name]) => `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">${name}${id === 'trade' && waiting ? `<b aria-label="нових пропозицій: ${waiting}">${waiting}</b>` : ''}</button>`).join('')}</div>` : '')
+          + (!tab && data.trade && user.owned && !user.guest ? `<p><button type="button" class="go" id="tradeWith">Запропонувати обмін</button></p>` : '')
+          + flashHtml();
+      }
+      const tabs = [['all', 'Колекція'], ...(data.craft ? [['craft', 'Крафт']] : []), ...(data.trade ? [['trade', 'Обмін']] : [])];
+      return `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
+        + (tabs.length > 1 ? `<div class="modes" role="group" aria-label="Розділ">${tabs.map(([id, name]) => `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">${name}</button>`).join('')}</div>` : '') + flashHtml();
+    };
+    const pickTile = (c, n, attr) => `<button type="button" class="tile pick" ${attr}="${esc(c.id)}" aria-pressed="false" aria-label="№${Number(c.id)} ${esc(c.name)}, ${esc(c.rarityName)}, копій: ${n}">${front({ ...c, image: c.image.replace('/cards/', '/cards/thumb/') }, { count: n }).replace(/<img /g, '<img loading="lazy" ')}</button>`;
+    const bar = () => live ? `<div class="cmd"><p id="cmdText" role="status"></p><div><button type="button" class="plain" id="clear" hidden>Очистити</button><button type="button" class="go" id="copy" disabled>${mode === 'craft' ? 'Скрафтити' : 'Запропонувати обмін'}</button></div></div>` : `<div class="cmd"><p id="cmdText" role="status"></p><div><button type="button" class="plain" id="clear" hidden>Очистити</button><button type="button" class="go" id="copy" disabled>Скопіювати команду</button><a href="${CHAT}" target="_blank" rel="noopener">Відкрити чат</a></div></div>`;
+    const spare = c => Math.max(0, count(c) - 1);
+
+    function command() {
+      if (mode === 'craft') return picks.length === data.craft ? `!крафт ${picks.map(Number).sort((a, b) => a - b).join(' ')}` : '';
+      return partner && give && want ? `!обмін @${partner.name} ${Number(give)} ${Number(want)}` : '';
+    }
+
+    // Оновлюємо вибір, не перемальовуючи картки
+    function sync(copied) {
+      const cmd = command();
+      let text;
+      if (mode === 'craft') {
+        $('main').querySelectorAll('[data-pick]').forEach(t => {
+          const n = picks.filter(id => id === t.dataset.pick).length;
+          t.setAttribute('aria-pressed', n > 0);
+          t.querySelector('.num')?.remove();
+          if (n) t.insertAdjacentHTML('beforeend', `<b class="num">${n}</b>`);
+        });
+        const r = picks.length ? byId(picks[0]).rarity : '';
+        text = !r ? `Обери ${data.craft} ${plural(data.craft, 'дублікат', 'дублікати', 'дублікатів')} однієї рідкості.` : `${PLURAL[r]}: обрано ${picks.length} з ${data.craft}.`;
+      } else {
+        $('main').querySelectorAll('[data-give]').forEach(t => t.setAttribute('aria-pressed', t.dataset.give === give));
+        $('main').querySelectorAll('[data-want]').forEach(t => t.setAttribute('aria-pressed', t.dataset.want === want));
+        text = !give && !want ? 'Обери одну свою картку й одну чужу.' : `Віддаєш: ${give ? `«${esc(byId(give).name)}»` : 'ще не обрано'}. Отримуєш: ${want ? `«${esc(byId(want).name)}»` : 'ще не обрано'}.`;
+      }
+      if (!$('cmdText')) return;
+      if (cmd && live) text = mode === 'craft' ? `Обрано ${data.craft} з ${data.craft}. Вийде випадкова ${NEXT[byId(picks[0]).rarity][1]} картка.` : `${text}${count(byId(give)) === 1 ? ' Це твоя остання копія!' : ''}`;
+      else if (cmd) text = (copied === true ? `<b>Скопійовано!</b> Встав у чат з акаунта ${esc(user.name)}.${mode === 'trade' ? ` ${esc(partner.name)} має відповісти !так протягом 5 хвилин.` : ''}` : copied === false ? 'Виділи команду, скопіюй її та встав у чат.' : text) + `<br><code>${esc(cmd)}</code>`;
+      $('cmdText').innerHTML = text;
+      $('copy').disabled = !cmd;
+      $('clear').hidden = !(mode === 'craft' ? picks.length : give || want);
+    }
+
+    function renderCraft() {
+      if (live && !mine()) { $('main').innerHTML = head() + loginNote('Увійди, щоб перетворювати свої дублікати на рідкісніші картки. Крафт працює в будь-який час.'); return; }
+      const parts = Object.keys(NEXT).map(r => {
+        const list = data.cards.filter(c => c.rarity === r && spare(c)), have = list.reduce((n, c) => n + spare(c), 0);
+        if (!have) return '';
+        const need = data.craft - have;
+        return `<section style="--tone:${TONE[r]}"><div class="row"><h3>${PLURAL[r]} <span>дублікатів: ${have}</span></h3>${need > 0
+          ? `<span>Бракує ще ${need}, і буде ${NEXT[r][1]}</span>`
+          : `<button type="button" class="plain" data-auto="${r}">Обрати ${data.craft} автоматично</button>`}</div><div class="grid mini">${list.map(c => pickTile(c, count(c), 'data-pick')).join('')}</div></section>`;
+      }).join('');
+      $('main').innerHTML = `${head()}
+        <p class="note">${data.craft} ${plural(data.craft, 'дублікат', 'дублікати', 'дублікатів')} однієї рідкості перетворюються на випадкову картку на сходинку вище, аж до міфічної. Остання копія кожної картки завжди лишається в тебе.</p>
+        ${parts ? parts + bar() : '<p class="note">Дублікатів поки немає. Вони з’являться, коли випаде картка, яка в тебе вже є.</p>'}`;
+      sync();
+    }
+
+    function renderTrade() {
+      if (live && !mine()) { $('main').innerHTML = head() + loginNote('Увійди, щоб мінятися картками з іншими глядачами. Обмін працює в будь-який час.'); return; }
+      const others = data.users.filter(u => u.owned && u !== user && !(live && u.guest));
+      const pile = (list, attr, owner, empty) => `<div class="pile">${list.length ? `<div class="grid mini">${list.map(c => pickTile(c, owner.cards[c.id], attr)).join('')}</div>` : `<p class="note">${empty}</p>`}</div>`;
+      let swap = '';
+      if (partner) {
+        const rare = [...data.cards].reverse();
+        const mine = rare.filter(c => count(c) > (onlySpare ? 1 : 0)), theirs = rare.filter(c => partner.cards[c.id] > 0 && !(onlyNew && count(c)));
+        if (!mine.some(c => c.id === give)) give = '';
+        if (!theirs.some(c => c.id === want)) want = '';
+        swap = `<div class="swap">
+          <div><h3>Віддаєш</h3><label class="only"><input type="checkbox" id="onlySpare"${onlySpare ? ' checked' : ''}> Лише дублікати</label>${pile(mine, 'data-give', user, onlySpare ? 'Дублікатів немає. Зніми позначку, щоб побачити всі картки.' : 'Карток немає.')}</div>
+          <div><h3>Отримуєш від ${esc(partner.name)}</h3><label class="only"><input type="checkbox" id="onlyNew"${onlyNew ? ' checked' : ''}> Лише ті, яких у мене немає</label>${pile(theirs, 'data-want', partner, onlyNew ? 'Нових для тебе карток тут немає. Зніми позначку, щоб побачити всі.' : 'Карток немає.')}</div>
+        </div>${bar()}`;
+      }
+      $('main').innerHTML = `${head()}
+        ${live ? offersHtml() : ''}
+        <p class="note"${live && me.incoming.length + me.outgoing.length ? ' style="margin-top:34px"' : ''}>${live ? 'Обмін іде картка на картку. Обери глядача, свою картку і його картку. Пропозиція чекатиме тиждень, поки він увійде на сайт і відповість.' : 'Обмін іде картка на картку. Ти надсилаєш команду в чат, інший глядач відповідає !так, і картки міняються місцями.'}</p>
+        ${others.length ? `<form class="partner" id="partner"><input id="with" aria-label="Нік глядача для обміну" placeholder="З ким міняєшся?" list="nicks" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required value="${partner ? esc(partner.name) : ''}"><datalist id="nicks">${others.map(u => `<option value="${esc(u.name)}">`).join('')}</datalist><button type="submit">Обрати</button></form><p class="note" id="partnerError" role="alert" hidden></p>` : '<p class="note">Поки що немає з ким мінятися: інших колекцій ще немає.</p>'}
+        ${swap}`;
+      sync();
+    }
+
+    function pickSpare(id) {
+      const c = byId(id), mine = picks.filter(x => x === id).length;
+      if (picks.length && byId(picks[0]).rarity !== c.rarity) picks = [];
+      if (mine && (mine >= spare(c) || picks.length >= data.craft)) picks = picks.filter(x => x !== id);
+      else if (picks.length < data.craft) picks.push(id);
+      sync();
+    }
+    function autoPick(r) {
+      const left = data.cards.filter(c => c.rarity === r && spare(c)).map(c => ({ id: c.id, n: spare(c) }));
+      picks = [];
+      while (picks.length < data.craft) { const best = left.reduce((a, b) => (b.n > a.n ? b : a)); best.n--; picks.push(best.id); }
+      sync();
+    }
+    async function copy() {
+      let ok = true;
+      try { await navigator.clipboard.writeText(command()); } catch (_) { ok = false; }
+      sync(ok);
+    }
+    const render = () => (mode === 'craft' ? renderCraft : mode === 'trade' ? renderTrade : renderUser)();
+
     function renderUser() {
-      const mine = data.cards.filter(count);
       const rarities = Object.keys(PLURAL);
       const meters = rarities.map(r => {
         const all = data.cards.filter(c => c.rarity === r), have = all.filter(count).length;
@@ -164,16 +459,17 @@
         return `<section style="--tone:${TONE[r]}"><h3>${PLURAL[r]} <span>${'★'.repeat(all[0].stars)}</span></h3><div class="grid">${list.map(tile).join('')}</div></section>`;
       }).join('');
       $('main').innerHTML = `
-        <div class="who"><h2>${esc(user.name)}</h2><b>${mine.length} / ${data.cards.length} <small>карток зібрано</small></b></div>
+        ${head()}
         <div class="meters" role="group" aria-label="Показати одну рідкість">${meters}</div>
         <label class="only"><input type="checkbox" id="mine"${onlyMine ? ' checked' : ''}> Лише мої картки</label>
+        ${live && mine() && !user.owned ? `<p class="note">Карток поки немає. Витягни першу: ${how()}.</p>` : ''}
         ${sections}`;
       document.title = `${user.name}: лисячі картки SMALLFOXA`;
     }
 
     function renderTop(missing) {
       const top = data.users.filter(u => u.owned).slice(0, 10);
-      $('main').innerHTML = (missing
+      $('main').innerHTML = flashHtml() + (missing
         ? `<h2>Колекції «${esc(missing)}» поки немає</h2><p class="note">Перевір, чи правильно написано нік. Якщо карток ще немає, витягни першу: ${how()}.</p>` : '')
         + (top.length
           ? `<h2${missing ? ' style="margin-top:34px"' : ''}>Найбільші колекції</h2><ol class="top">${top.map(u => `<li><a href="#${esc(encodeURIComponent(u.name))}"><strong>${esc(u.name)}</strong><span>${u.owned} / ${data.cards.length}</span></a></li>`).join('')}</ol>`
@@ -181,14 +477,18 @@
       document.title = 'Лисячі картки SMALLFOXA';
     }
 
+    let tradeNext = '';
     function route() {
       if (!data) return;
       if ($('view').open) $('view').close();
       const nick = nickFromUrl(), key = nick.toLowerCase();
-      user = nick ? data.users.find(u => u.owned && u.name.toLowerCase() === key) || null : null;
-      filter = ''; onlyMine = false;
+      user = nick ? data.users.find(u => (u.owned || (me && u.name.toLowerCase() === me.name.toLowerCase())) && u.name.toLowerCase() === key) || null : null;
+      filter = ''; onlyMine = false; mode = 'all'; picks = []; partner = null; give = want = '';
+      if (tradeNext && mine()) { partner = data.users.find(u => u.owned && u.name.toLowerCase() === tradeNext) || null; mode = 'trade'; }
+      tradeNext = '';
       if (nick) $('nick').value = nick;
-      if (user) renderUser(); else renderTop(nick);
+      if (user) render(); else renderTop(nick);
+      setFlash('');
       if (nick) $('main').scrollIntoView();
     }
 
@@ -209,7 +509,8 @@
       }
     }
     const gems = [];
-    function openCard(id) {
+    function openCard(id, title = '') {
+      $('got').textContent = title; $('got').hidden = !title;
       shown = data.cards.filter(c => count(c) && (!filter || c.rarity === filter));
       $('prev').hidden = $('next').hidden = shown.length < 2;
       $('view').showModal();
@@ -228,12 +529,33 @@
     $('main').addEventListener('click', e => {
       const t = e.target.closest('.tile[data-id]'), m = e.target.closest('.meter');
       if (t) openCard(t.dataset.id);
+      const b = e.target.closest('button');
+      if (b && b.dataset.acc) account(b.dataset.acc);
+      else if (b && b.dataset.yes) answerNow(Number(b.dataset.yes), true);
+      else if (b && b.dataset.no) answerNow(Number(b.dataset.no), false);
+      else if (b && b.id === 'tradeWith') { tradeNext = user.name.toLowerCase(); location.hash = encodeURIComponent(me.name); }
+      else if (b && b.dataset.mode) { mode = b.dataset.mode; setFlash(''); render(); $('main').querySelector(`[data-mode="${mode}"]`).focus({ preventScroll: true }); }
+      else if (b && b.dataset.pick) pickSpare(b.dataset.pick);
+      else if (b && b.dataset.auto) autoPick(b.dataset.auto);
+      else if (b && b.dataset.give) { give = give === b.dataset.give ? '' : b.dataset.give; sync(); }
+      else if (b && b.dataset.want) { want = want === b.dataset.want ? '' : b.dataset.want; sync(); }
+      else if (b && b.id === 'clear') { picks = []; give = want = ''; sync(); }
+      else if (b && b.id === 'copy') (!live ? copy : mode === 'craft' ? craftNow : offerNow)();
       if (m) {
         filter = filter === m.dataset.rarity ? '' : m.dataset.rarity; renderUser();
         $('main').querySelector(`.meter[data-rarity="${m.dataset.rarity}"]`).focus({ preventScroll: true });
       }
     });
-    $('main').addEventListener('change', e => { if (e.target.id === 'mine') { onlyMine = e.target.checked; renderUser(); $('mine').focus({ preventScroll: true }); } });
+    $('account').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) account(b.dataset.acc); });
+    $('main').addEventListener('submit', e => {
+      e.preventDefault();
+      const nick = clean($('with').value).toLowerCase(), found = data.users.find(u => u.owned && u !== user && u.name.toLowerCase() === nick);
+      if (found) { if (found !== partner) { partner = found; give = want = ''; } renderTrade(); }
+      else { $('partnerError').hidden = false; $('partnerError').textContent = nick === user.name.toLowerCase() ? 'Із собою мінятися не можна.' : 'Такої колекції на сайті немає. Перевір нік.'; }
+    });
+    $('main').addEventListener('change', e => {
+      if (e.target.id === 'onlySpare' || e.target.id === 'onlyNew') { onlySpare = $('onlySpare').checked; onlyNew = $('onlyNew').checked; const id = e.target.id; renderTrade(); $(id).focus({ preventScroll: true }); }
+      if (e.target.id === 'mine') { onlyMine = e.target.checked; renderUser(); $('mine').focus({ preventScroll: true }); } });
     $('find').addEventListener('submit', e => {
       e.preventDefault();
       const nick = clean($('nick').value);
@@ -241,14 +563,14 @@
       if (nickFromUrl() === nick) route(); else location.hash = encodeURIComponent(nick);
       $('nick').blur();
     });
-    addEventListener('hashchange', route);
+    addEventListener('hashchange', () => { setFlash(''); route(); });
 
-    fetch('/data/collections.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    fetch('/data/collections.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
       data = d;
-      data.users.forEach(u => { u.owned = data.cards.filter(c => u.cards[c.id] > 0).length; });
-      data.users.sort((a, b) => b.owned - a.owned);
+      measure();
+      if (d.server) await startLive();
       if (d.donateFrom) $('donate').textContent = ` або отримують у подяку за донат від ${d.donateFrom} ₴${d.donateGoal ? ` на ціль «${d.donateGoal}»` : ''}`;
-      if (d.updated) $('updated').textContent = `Останню картку витягнуто ${new Date(d.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+      if (d.updated) $('updated').textContent = `Колекції востаннє змінилися ${new Date(d.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
       route();
     }).catch(() => { $('main').innerHTML = '<h2>Не вдалося завантажити колекції</h2><p class="note">Онови сторінку за хвилину.</p>'; });
   })();
