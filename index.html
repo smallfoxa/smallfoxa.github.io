@@ -54,15 +54,19 @@
     section h3 { display: flex; align-items: baseline; gap: 10px; margin: 34px 0 20px; font-size: 22px; color: var(--tone); }
     section h3 span { font-size: 16px; font-weight: 400; color: var(--soft); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 26px 20px; }
-    .tile { display: block; width: 100%; padding: 0; background: none; border-radius: 12px; container-type: inline-size; aspect-ratio: 3 / 4; text-align: left; transition: transform .18s; }
+    .tile { position: relative; display: block; width: 100%; padding: 0; background: none; border-radius: 12px; container-type: inline-size; aspect-ratio: 3 / 4; text-align: left; transition: transform .18s; }
     .tile .fox-card { font-size: calc(100cqw / 30); }
     button.tile:hover { transform: translateY(-5px); }
+    .tag { position: absolute; z-index: 3; left: 50%; bottom: -23px; padding: 0 9px; transform: translateX(-50%); border-radius: 11px; background: #fff; color: #5a1747; font-size: 13px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+    .grid:has(.tag) { row-gap: 40px !important; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0 26px; }
+    .back { display: inline-block; margin: 4px 0 2px; padding: 8px 0; font-weight: 600; }
 
     .modes { display: inline-flex; gap: 4px; margin: 0 0 20px; padding: 4px; border-radius: 14px; background: var(--panel); }
     .modes button { min-height: 44px; padding: 0 20px; border-radius: 10px; background: none; font-weight: 700; color: var(--soft); }
     .modes button:hover { color: #fff; }
     .modes button[aria-pressed=true] { background: #fff; color: #5a1747; }
-    .grid.mini { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 20px 16px; }
+    .grid.mini { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 28px 16px; }
     .pick { position: relative; }
     .pick[aria-pressed=true] { transform: translateY(-5px); outline: 4px solid #fff; outline-offset: 3px; }
     .pick:focus-visible { outline: 3px solid var(--pink); outline-offset: 5px; }
@@ -76,7 +80,7 @@
     .swap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 26px; }
     .swap h3 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
     .swap .only { margin: 8px 0 0; }
-    .pile { max-height: 560px; margin-top: 14px; padding: 12px 12px 20px; overflow-y: auto; border-radius: 14px; background: var(--panel); }
+    .pile { max-height: 560px; margin-top: 14px; padding: 12px 12px 30px; overflow-y: auto; border-radius: 14px; background: var(--panel); }
     .cmd { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 30px; padding: 14px 18px; border-radius: 16px; background: #3a2350; box-shadow: 0 10px 34px rgba(8,2,18,.65); }
     .cmd p { flex: 1 1 260px; margin: 0; overflow-wrap: anywhere; }
     .cmd code { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 7px; background: #1c1128; font: 600 16px/1.5 Consolas, 'SF Mono', monospace; user-select: all; }
@@ -104,11 +108,13 @@
 
     .prices { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 18px; }
 
-    .top { max-width: 620px; margin: 26px 0 0; padding: 0; list-style: none; counter-reset: n; }
-    .top a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 11px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
-    .top a::before { counter-increment: n; content: counter(n); color: var(--pink); font-weight: 800; }
+    .top { max-width: 620px; margin: 18px 0 20px; padding: 0; list-style: none; }
+    .top a { display: grid; align-items: baseline; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 11px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+    .top a > b { color: var(--pink); font-variant-numeric: tabular-nums; }
+    .top small { display: block; font-size: 15px; color: #9cf7e8; }
+    .seek { display: block; width: min(100%, 420px); margin-top: 18px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); }
     .top a:hover { background: var(--panel); }
-    .top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .top strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .top span { color: var(--soft); font-variant-numeric: tabular-nums; }
     .note { max-width: 40em; font-size: 18px; }
     footer { padding: 22px 0 34px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
@@ -125,10 +131,11 @@
     #hint { position: absolute; left: 12px; right: 12px; bottom: 6px; z-index: 6; margin: 0; text-align: center; color: #f6effb; text-shadow: 0 1px 6px #130d1c; pointer-events: none; transition: opacity .4s; }
     #hint.off { opacity: 0; }
     #big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-    .bar { display: flex; justify-content: center; gap: 10px; padding: 10px 12px 18px; }
+    .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 12px 18px; }
     .bar button { min-height: 48px; padding: 0 18px; border-radius: 12px; background: #43345a; font-weight: 700; }
     .bar button:hover { background: #55436f; }
     #close { background: #d4287f; } #close:hover { background: #e5398f; }
+    #wish { background: #fff; color: #5a1747; } #wish:hover { background: #ffe1f0; }
 
     @media (max-width: 820px) {
       header .wrap { grid-template-columns: minmax(0, 1fr); padding: 34px 0 70px; }
@@ -141,6 +148,7 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
       .meters { gap: 8px; } .meter { padding: 8px 9px 10px; } .meter span { font-size: 13px; }
       form button { padding: 13px 16px; }
+      #wish { flex: 1 0 100%; order: -1; }
       .modes { display: flex; } .modes button { flex: 1; padding: 0 6px; }
       .cmd { bottom: 6px; padding: 12px; } .cmd div { width: 100%; } .cmd .go { flex: 1; }
     }
@@ -152,7 +160,7 @@
     <div class="wrap">
       <div>
         <h1>Лисячі картки</h1>
-        <p>Введи свій нік на Twitch і подивись, яких лисичок уже зібрано у твоїй колекції.</p>
+        <p>Введи нік на Twitch і подивись, яких лисичок уже зібрано у твоїй колекції або в колекції іншого глядача.</p>
         <form id="find" role="search">
           <input id="nick" name="nick" aria-label="Нік на Twitch" placeholder="Нік на Twitch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>
           <button type="submit">Показати</button>
@@ -175,6 +183,7 @@
     <div id="area"><div id="big"></div><p id="hint">Крути картку мишкою або пальцем</p></div>
     <div class="bar">
       <button type="button" id="prev">← Назад</button>
+      <button type="button" id="wish" hidden>Запропонувати обмін на цю картку</button>
       <button type="button" id="close">Закрити</button>
       <button type="button" id="next">Далі →</button>
     </div>
@@ -194,8 +203,8 @@
     const { front, back: backSide, locked, esc, skin } = window.FoxCard;
     const TONE = { common: '#FF8CC0', rare: '#6BC0F7', epic: '#BE95F5', legendary: '#F5C04A', mythic: '#9CF7E8', divine: '#FFE08A' };
     const PLURAL = { common: 'Звичайні', rare: 'Рідкісні', epic: 'Епічні', legendary: 'Легендарні', mythic: 'Міфічні', divine: 'Божественні' };
-    let data = null, user = null, filter = '', onlyMine = false, shown = [], index = 0;
-    let mode = 'all', picks = [], partner = null, give = '', want = '', onlySpare = true, onlyNew = true;
+    let data = null, user = null, filter = '', onlyMine = false, onlyMissing = false, shown = [], index = 0;
+    let mode = 'all', picks = [], partner = null, give = '', want = '', onlySpare = false, onlyNew = true;
     const CHAT = 'https://www.twitch.tv/popout/smallfoxa/chat';
     const FORMS = { common: ['звичайна', 'звичайні', 'звичайних'], rare: ['рідкісна', 'рідкісні', 'рідкісних'], epic: ['епічна', 'епічні', 'епічних'], legendary: ['легендарна', 'легендарні', 'легендарних'] };
     const NEXT = { common: ['rare', 'рідкісна'], rare: ['epic', 'епічна'], epic: ['legendary', 'легендарна'], legendary: ['mythic', 'міфічна'] };
@@ -213,7 +222,7 @@
       const n = count(c);
       if (!n) return `<div class="tile" role="img" aria-label="Картка №${esc(c.id)} ще не відкрита">${locked(c)}</div>`;
       const small = { ...c, image: c.image.replace('/cards/', '/cards/thumb/') };
-      return `<button type="button" class="tile" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.rarityName)}">${front(small, { count: n }).replace(/<img /g, '<img loading="lazy" ')}</button>`;
+      return `<button type="button" class="tile" data-id="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.rarityName)}${lacks(c) ? ', у тебе немає' : ''}">${front(small, { count: n }).replace(/<img /g, '<img loading="lazy" ')}${lacks(c) ? '<b class="tag">у тебе немає</b>' : ''}</button>`;
     }
 
     // ---------- Сервер: вхід через Twitch, крафт і обмін без програми ----------
@@ -221,6 +230,8 @@
     const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }, set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (_) {} } };
     let live = null, me = null, session = store.get(SAVED), flash = null, busy = false, meAt = 0;
     const mine = () => !!me && !!user && user.name.toLowerCase() === me.name.toLowerCase();
+    const lacks = c => !!me && !mine() && !(me.cards[c.id] > 0); // у гостя колекції немає цієї картки
+    const canTrade = () => !!live && !!me && !mine() && !!data.trade && !!user && user.owned > 0 && !user.guest;
     const flashHtml = () => (flash ? `<p class="flash${flash.bad ? ' bad' : ''}" role="status">${esc(flash.text)}</p>` : '');
     const setFlash = (text, bad = false) => { flash = text ? { text, bad } : null; };
 
@@ -286,12 +297,13 @@
       box.hidden = !live;
       if (!live) return;
       box.innerHTML = me
-        ? `<span>Вітаємо, <b>${esc(me.name)}</b>!</span><button type="button" class="plain" data-acc="mine">Моя колекція</button><button type="button" class="plain" data-acc="out">Вийти</button>`
+        ? `<span>Вітаємо, <b>${esc(me.name)}</b>!</span><button type="button" class="plain" data-acc="mine">Моя колекція</button><button type="button" class="plain" data-acc="all">Колекції глядачів</button><button type="button" class="plain" data-acc="out">Вийти</button>`
         : '<button type="button" class="twitch" data-acc="in">Увійти через Twitch</button><span>щоб крафтити й мінятися</span>';
     }
     const loginNote = what => `<p class="note">${what}</p><button type="button" class="twitch" data-acc="in">Увійти через Twitch</button>`;
     async function account(what) {
       if (what === 'in') return login();
+      if (what === 'all') { if (nickFromUrl()) location.hash = ''; else { renderTop(''); $('main').scrollIntoView(); } return; }
       setFlash('');
       if (what === 'mine') { if (mine()) route(); else location.hash = encodeURIComponent(me.name); return; }
       ask('/logout', {}).catch(() => {});
@@ -342,7 +354,7 @@
         const mineCard = incoming ? o.want : o.give, theirs = incoming ? o.give : o.want;
         return `<li><p><b>${esc(o.name)}</b> ${incoming ? 'пропонує обмін' : 'ще не відповідає'} <small>діє ще ${left(o.until)}</small></p>
           <div class="pair"><div><span>Віддаєш</span>${still(mineCard)}</div><div><span>Отримуєш</span>${still(theirs)}</div></div>
-          ${!o.ok ? '<p class="warn">Однієї з карток уже немає, тому обмін зараз неможливий.</p>' : (me.cards[mineCard] === 1 ? '<p class="warn">Це твоя остання копія.</p>' : '') + (incoming && !me.cards[theirs] ? '<p>Такої картки в тебе ще немає.</p>' : '')}
+          ${!o.ok ? '<p class="warn">Однієї з карток уже немає, тому обмін зараз неможливий.</p>' : (me.cards[mineCard] === 1 ? '<p class="warn">Твоя картка в тебе одна: після обміну її не буде у твоїй колекції.</p>' : '') + (incoming && !me.cards[theirs] ? '<p>Такої картки в тебе ще немає.</p>' : '')}
           <div class="acts">${incoming ? `<button type="button" class="go" data-yes="${o.id}"${o.ok ? '' : ' disabled'}>Обміняти</button><button type="button" class="plain" data-no="${o.id}">Відмовитися</button>` : `<button type="button" class="plain" data-no="${o.id}">Скасувати</button>`}</div></li>`;
       };
       const block = (title, list, incoming) => (list.length ? `<section style="--tone:#ff8cc0"><h3>${title} <span>${list.length}</span></h3><ul class="offers">${list.map(o => item(o, incoming)).join('')}</ul></section>` : '');
@@ -351,20 +363,21 @@
 
     // ---------- Майстерня: крафт і обмін ----------
     // Без сервера сайт лише готує команду. Виконує її програма, коли команда приходить у чат з акаунта власника
+    const allLink = '<a class="back" href="#">← Усі колекції</a>';
     const head = () => {
       if (live) {
         const own = mine(), tab = own || !me, waiting = own ? me.incoming.length : 0;
         const list = [['all', 'Колекція'], ...(tab && data.craft ? [['craft', 'Крафт']] : []), ...(tab && data.trade ? [['trade', 'Обмін']] : [])];
-        return `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
+        return allLink + `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
           + (list.length > 1 ? `<div class="modes" role="group" aria-label="Розділ">${list.map(([id, name]) => `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">${name}${id === 'trade' && waiting ? `<b aria-label="нових пропозицій: ${waiting}">${waiting}</b>` : ''}</button>`).join('')}</div>` : '')
-          + (!tab && data.trade && user.owned && !user.guest ? `<p><button type="button" class="go" id="tradeWith">Запропонувати обмін</button></p>` : '')
+          + (canTrade() ? `<p><button type="button" class="go" id="tradeWith">Запропонувати обмін</button></p>` : '')
           + flashHtml();
       }
       const tabs = [['all', 'Колекція'], ...(data.craft ? [['craft', 'Крафт']] : []), ...(data.trade ? [['trade', 'Обмін']] : [])];
-      return `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
+      return allLink + `<div class="who"><h2>${esc(user.name)}</h2><b>${data.cards.filter(count).length} / ${data.cards.length} <small>карток зібрано</small></b></div>`
         + (tabs.length > 1 ? `<div class="modes" role="group" aria-label="Розділ">${tabs.map(([id, name]) => `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">${name}</button>`).join('')}</div>` : '') + flashHtml();
     };
-    const pickTile = (c, n, attr) => `<button type="button" class="tile pick" ${attr}="${esc(c.id)}" aria-pressed="false" aria-label="№${Number(c.id)} ${esc(c.name)}, ${esc(c.rarityName)}, копій: ${n}">${front({ ...c, image: c.image.replace('/cards/', '/cards/thumb/') }, { count: n }).replace(/<img /g, '<img loading="lazy" ')}</button>`;
+    const pickTile = (c, n, attr) => `<button type="button" class="tile pick" ${attr}="${esc(c.id)}" aria-pressed="false" aria-label="№${Number(c.id)} ${esc(c.name)}, ${esc(c.rarityName)}, копій: ${n}">${front({ ...c, image: c.image.replace('/cards/', '/cards/thumb/') }, { count: n }).replace(/<img /g, '<img loading="lazy" ')}${attr === 'data-give' && n === 1 ? '<b class="tag">єдина</b>' : ''}</button>`;
     const bar = () => live ? `<div class="cmd"><p id="cmdText" role="status"></p><div><button type="button" class="plain" id="clear" hidden>Очистити</button><button type="button" class="go" id="copy" disabled>${mode === 'craft' ? 'Скрафтити' : 'Запропонувати обмін'}</button></div></div>` : `<div class="cmd"><p id="cmdText" role="status"></p><div><button type="button" class="plain" id="clear" hidden>Очистити</button><button type="button" class="go" id="copy" disabled>Скопіювати команду</button><a href="${CHAT}" target="_blank" rel="noopener">Відкрити чат</a></div></div>`;
     const spare = c => Math.max(0, count(c) - 1);
 
@@ -392,7 +405,7 @@
         text = !give && !want ? 'Обери одну свою картку й одну чужу.' : `Віддаєш: ${give ? `«${esc(byId(give).name)}»` : 'ще не обрано'}. Отримуєш: ${want ? `«${esc(byId(want).name)}»` : 'ще не обрано'}.`;
       }
       if (!$('cmdText')) return;
-      if (cmd && live) text = mode === 'craft' ? `Обрано ${picks.length} з ${need(picked())}. Вийде випадкова ${NEXT[byId(picks[0]).rarity][1]} картка.` : `${text}${count(byId(give)) === 1 ? ' Це твоя остання копія!' : ''}`;
+      if (cmd && live) text = mode === 'craft' ? `Обрано ${picks.length} з ${need(picked())}. Вийде випадкова ${NEXT[byId(picks[0]).rarity][1]} картка.` : `${text}${count(byId(give)) === 1 ? ` «${esc(byId(give).name)}» у тебе одна: після обміну її не буде у твоїй колекції.` : ''}`;
       else if (cmd) text = (copied === true ? `<b>Скопійовано!</b> Встав у чат з акаунта ${esc(user.name)}.${mode === 'trade' ? ` ${esc(partner.name)} має відповісти !так протягом 5 хвилин.` : ''}` : copied === false ? 'Виділи команду, скопіюй її та встав у чат.' : text) + `<br><code>${esc(cmd)}</code>`;
       $('cmdText').innerHTML = text;
       $('copy').disabled = !cmd;
@@ -433,7 +446,7 @@
       }
       $('main').innerHTML = `${head()}
         ${live ? offersHtml() : ''}
-        <p class="note"${live && me.incoming.length + me.outgoing.length ? ' style="margin-top:34px"' : ''}>${live ? 'Обмін іде картка на картку. Обери глядача, свою картку і його картку. Пропозиція чекатиме тиждень, поки він увійде на сайт і відповість.' : 'Обмін іде картка на картку. Ти надсилаєш команду в чат, інший глядач відповідає !так, і картки міняються місцями.'}</p>
+        <p class="note"${live && me.incoming.length + me.outgoing.length ? ' style="margin-top:34px"' : ''}>${live ? 'Обмін іде картка на картку. Віддати можна будь-яку, навіть якщо вона в тебе одна. Обери глядача, свою картку і його картку. Пропозиція чекатиме тиждень, поки він увійде на сайт і відповість.' : 'Обмін іде картка на картку. Віддати можна будь-яку, навіть якщо вона в тебе одна. Ти надсилаєш команду в чат, інший глядач відповідає !так, і картки міняються місцями.'}</p>
         ${others.length ? `<form class="partner" id="partner"><input id="with" aria-label="Нік глядача для обміну" placeholder="З ким міняєшся?" list="nicks" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required value="${partner ? esc(partner.name) : ''}"><datalist id="nicks">${others.map(u => `<option value="${esc(u.name)}">`).join('')}</datalist><button type="submit">Обрати</button></form><p class="note" id="partnerError" role="alert" hidden></p>` : '<p class="note">Поки що немає з ким мінятися: інших колекцій ще немає.</p>'}
         ${swap}`;
       sync();
@@ -466,41 +479,59 @@
         return `<button type="button" class="meter" data-rarity="${r}" aria-pressed="${filter === r}" style="--tone:${TONE[r]};--part:${have / all.length * 100}%"><span>${PLURAL[r]}</span><em>${have} / ${all.length}</em><i></i></button>`;
       }).join('');
       const sections = rarities.filter(r => !filter || r === filter).map(r => {
-        const all = data.cards.filter(c => c.rarity === r), list = onlyMine ? all.filter(count) : all;
-        if (!list.length) return filter ? '<p class="note">Карток цієї рідкості поки немає.</p>' : '';
+        const all = data.cards.filter(c => c.rarity === r), list = all.filter(c => (!onlyMine || count(c)) && (!onlyMissing || (count(c) && lacks(c))));
+        if (!list.length) return filter ? `<p class="note">${onlyMissing ? 'Нових для тебе карток цієї рідкості тут немає.' : 'Карток цієї рідкості поки немає.'}</p>` : '';
         return `<section style="--tone:${TONE[r]}"><h3>${PLURAL[r]} <span>${'★'.repeat(all[0].stars)}</span></h3><div class="grid">${list.map(tile).join('')}</div></section>`;
       }).join('');
       $('main').innerHTML = `
         ${head()}
         <div class="meters" role="group" aria-label="Показати одну рідкість">${meters}</div>
-        <label class="only"><input type="checkbox" id="mine"${onlyMine ? ' checked' : ''}> Лише мої картки</label>
+        <div class="filters"><label class="only"><input type="checkbox" id="mine"${onlyMine ? ' checked' : ''}> Лише зібрані картки</label>${me && !mine() && user.owned ? `<label class="only"><input type="checkbox" id="missing"${onlyMissing ? ' checked' : ''}> Лише ті, яких у мене немає (${newFor(user)})</label>` : ''}</div>
         ${live && mine() && !user.owned ? `<p class="note">Карток поки немає. Витягни першу: ${how()}.</p>` : ''}
-        ${sections}`;
+        ${sections || (onlyMissing ? '<p class="note">Тут немає карток, яких тобі бракує.</p>' : '')}`;
       document.title = `${user.name}: лисячі картки SMALLFOXA`;
     }
 
+    // ---------- Колекції глядачів ----------
+    const PAGE = 30;
+    let seek = '', limit = PAGE;
+    const newFor = u => (me && u.name.toLowerCase() !== me.name.toLowerCase() ? data.cards.filter(c => u.cards[c.id] > 0 && !(me.cards[c.id] > 0)).length : 0);
+    function peopleHtml() {
+      const all = data.users.filter(u => u.owned), q = clean(seek).toLowerCase();
+      const list = all.map((u, i) => [u, i + 1]).filter(([u]) => u.name.toLowerCase().includes(q));
+      if (!list.length) return '<p class="note">Такого ніка серед колекцій немає.</p>';
+      return `<ol class="top">${list.slice(0, limit).map(([u, place]) => {
+        const n = newFor(u), own = me && u.name.toLowerCase() === me.name.toLowerCase();
+        return `<li><a href="#${esc(encodeURIComponent(u.name))}"><b>${place}</b><div><strong>${esc(u.name)}</strong>${own ? '<small>це ти</small>' : n ? `<small>${n} ${plural(n, 'нова', 'нові', 'нових')} для тебе</small>` : ''}</div><span>${u.owned} / ${data.cards.length}</span></a></li>`;
+      }).join('')}</ol>${list.length > limit ? `<button type="button" class="plain" id="more">Показати ще ${Math.min(PAGE, list.length - limit)}</button>` : ''}`;
+    }
     function renderTop(missing) {
-      const top = data.users.filter(u => u.owned).slice(0, 10);
+      const top = data.users.filter(u => u.owned);
+      seek = ''; limit = PAGE;
       $('main').innerHTML = flashHtml() + (missing
         ? `<h2>Колекції «${esc(missing)}» поки немає</h2><p class="note">Перевір, чи правильно написано нік. Якщо карток ще немає, витягни першу: ${how()}.</p>` : '')
         + (top.length
-          ? `<h2${missing ? ' style="margin-top:34px"' : ''}>Найбільші колекції</h2><ol class="top">${top.map(u => `<li><a href="#${esc(encodeURIComponent(u.name))}"><strong>${esc(u.name)}</strong><span>${u.owned} / ${data.cards.length}</span></a></li>`).join('')}</ol>`
+          ? `<h2${missing ? ' style="margin-top:34px"' : ''}>Колекції глядачів</h2><p class="note" style="margin:8px 0 0">Натисни на нік, щоб подивитися всі картки глядача.</p>${top.length > 8 ? '<input class="seek" id="seek" type="search" aria-label="Знайти глядача" placeholder="Знайти глядача" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60">' : ''}<div id="people">${peopleHtml()}</div>`
           : missing ? '' : `<h2>Колекцій ще немає</h2><p class="note">Стань першим: ${how()}.</p>`);
       document.title = 'Лисячі картки SMALLFOXA';
     }
 
-    let tradeNext = '';
+    let tradeNext = '', wantNext = '';
+    function tradeWith(id = '') { tradeNext = user.name.toLowerCase(); wantNext = id; location.hash = encodeURIComponent(me.name); }
     function route() {
       if (!data) return;
       if ($('view').open) $('view').close();
       const nick = nickFromUrl(), key = nick.toLowerCase();
       user = nick ? data.users.find(u => (u.owned || (me && u.name.toLowerCase() === me.name.toLowerCase())) && u.name.toLowerCase() === key) || null : null;
-      filter = ''; onlyMine = false; mode = 'all'; picks = []; partner = null; give = want = '';
-      if (tradeNext && mine()) { partner = data.users.find(u => u.owned && u.name.toLowerCase() === tradeNext) || null; mode = 'trade'; }
-      tradeNext = '';
+      filter = ''; onlyMine = onlyMissing = false; mode = 'all'; picks = []; partner = null; give = want = '';
+      if (tradeNext && mine()) { partner = data.users.find(u => u.owned && u.name.toLowerCase() === tradeNext) || null; mode = 'trade'; want = partner ? wantNext : ''; if (want && me.cards[want] > 0) onlyNew = false; }
+      const aim = want;
+      tradeNext = wantNext = '';
       if (nick) $('nick').value = nick;
       if (user) render(); else renderTop(nick);
       setFlash('');
+      const chosen = aim && $('main').querySelector(`[data-want="${aim}"]`), pile = chosen && chosen.closest('.pile');
+      if (pile) pile.scrollTop += chosen.getBoundingClientRect().top - pile.getBoundingClientRect().top - 20;
       if (nick) $('main').scrollIntoView();
     }
 
@@ -554,6 +585,7 @@
       index = (i + shown.length) % shown.length;
       const card = shown[index];
       fit(); if (!again) straight();
+      $('wish').hidden = !canTrade();
       $('big').innerHTML = `<div class="tilt" style="--tone:${TONE[card.rarity]}"><div class="face">${front(card, { count: count(card) })}</div><div class="rear">${backSide()}</div></div>`;
       window.FoxFoil.animate($('big'), card, { tiltEl: $('big').firstElementChild, spin });
       if (card.rarity === 'divine') {
@@ -564,13 +596,14 @@
     const gems = [];
     function openCard(id, title = '') {
       $('got').textContent = title; $('got').hidden = !title;
-      shown = data.cards.filter(c => count(c) && (!filter || c.rarity === filter));
+      shown = data.cards.filter(c => count(c) && (!filter || c.rarity === filter) && (!onlyMissing || lacks(c)));
       $('prev').hidden = $('next').hidden = shown.length < 2;
       $('view').showModal();
       show(shown.findIndex(c => c.id === id));
     }
     $('view').addEventListener('close', () => { window.FoxFoil.stop(); $('big').innerHTML = ''; });
     $('close').addEventListener('click', () => $('view').close());
+    $('wish').addEventListener('click', () => tradeWith(shown[index].id));
     $('prev').addEventListener('click', () => show(index - 1));
     $('next').addEventListener('click', () => show(index + 1));
     addEventListener('resize', () => { if ($('view').open) fit(); });
@@ -588,7 +621,8 @@
       if (b && b.dataset.acc) account(b.dataset.acc);
       else if (b && b.dataset.yes) answerNow(Number(b.dataset.yes), true);
       else if (b && b.dataset.no) answerNow(Number(b.dataset.no), false);
-      else if (b && b.id === 'tradeWith') { tradeNext = user.name.toLowerCase(); location.hash = encodeURIComponent(me.name); }
+      else if (b && b.id === 'tradeWith') tradeWith();
+      else if (b && b.id === 'more') { limit += PAGE; $('people').innerHTML = peopleHtml(); }
       else if (b && b.dataset.mode) { mode = b.dataset.mode; setFlash(''); render(); $('main').querySelector(`[data-mode="${mode}"]`).focus({ preventScroll: true }); }
       else if (b && b.dataset.pick) pickSpare(b.dataset.pick);
       else if (b && b.dataset.auto) autoPick(b.dataset.auto);
@@ -610,7 +644,8 @@
     });
     $('main').addEventListener('change', e => {
       if (e.target.id === 'onlySpare' || e.target.id === 'onlyNew') { onlySpare = $('onlySpare').checked; onlyNew = $('onlyNew').checked; const id = e.target.id; renderTrade(); $(id).focus({ preventScroll: true }); }
-      if (e.target.id === 'mine') { onlyMine = e.target.checked; renderUser(); $('mine').focus({ preventScroll: true }); } });
+      if (e.target.id === 'mine' || e.target.id === 'missing') { const id = e.target.id; if (id === 'mine') onlyMine = e.target.checked; else onlyMissing = e.target.checked; renderUser(); $(id).focus({ preventScroll: true }); } });
+    $('main').addEventListener('input', e => { if (e.target.id === 'seek') { seek = e.target.value; limit = PAGE; $('people').innerHTML = peopleHtml(); } });
     $('find').addEventListener('submit', e => {
       e.preventDefault();
       const nick = clean($('nick').value);
@@ -618,7 +653,7 @@
       if (nickFromUrl() === nick) route(); else location.hash = encodeURIComponent(nick);
       $('nick').blur();
     });
-    addEventListener('hashchange', () => { setFlash(''); route(); });
+    addEventListener('hashchange', () => { setFlash(''); route(); if (!nickFromUrl()) $('main').scrollIntoView(); });
 
     fetch('/data/collections.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
       data = d;
